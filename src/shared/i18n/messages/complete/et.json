@@ -503,5 +503,19 @@
   "settings.reportGenerating": "Loomine…",
   "settings.reportCopied": "Raport kopeeriti lõikelauale.",
   "settings.reportSaved": "Raport salvestati allalaadimiste kausta alamkausta Gideon's Notizen.",
-  "settings.reportFailed": "Raportit ei saanud luua."
+  "settings.reportFailed": "Raportit ei saanud luua.",
+  "meeting.reprocessNotesLanguageHint": "Selle koosoleku keeleks {language} vahetamiseks töötle kõigepealt transkriptsioon uuesti.",
+  "meeting.reprocessLanguageFailed": "Uuesti töötlemine keeles {language} ebaõnnestus. Selle koosoleku keel on endiselt {current}.",
+  "recording.whichMeetingTitle": "Milline koosolek see on?",
+  "recording.whichMeetingBody": "Vali üks, et käivitada AI märkmed.",
+  "recording.noneOfTheseMeetings": "Ükski neist",
+  "recording.meetingChoicesLabel": "Käimasolevad koosolekud",
+  "upcoming.localOutlookNotReady": "Outlook (klassikaline) on avatud, kuid ei ole valmis. Klõpsa üks kord Outlooki aknas ja proovi uuesti.",
+  "settings.macosCalendarAccount": "macOS-i kalender (kohalik)",
+  "settings.syncReconnectRequiredMacos": "Juurdepääs kalenditele on välja lülitatud. Luba Gideon's Notizen juurdepääs jaotises Süsteemisätted › Privaatsus ja turvalisus › Kalendrid, siis sünkroonimine jätkub.",
+  "settings.openPrivacySettings": "Ava privaatsusseaded",
+  "upcoming.connectMacosCalendar": "Ühenda macOS-i kalender (kohalik)",
+  "upcoming.macosCalendar": "macOS-i kalender (kohalik)",
+  "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen vajab juurdepääsu sinu kalendritele. Luba see süsteemisätetes ja proovi uuesti.",
+  "upcoming.macosCalendarNotAnswered": "Kalendrile juurdepääsu taotlusele ei vastatud. Proovi uuesti ühendada."
 }

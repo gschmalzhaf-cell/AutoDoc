@@ -503,5 +503,19 @@
   "settings.reportGenerating": "Stvaranje…",
   "settings.reportCopied": "Izvješće je kopirano u međuspremnik.",
   "settings.reportSaved": "Izvješće je spremljeno u podmapu Gideon's Notizen mape za preuzimanja.",
-  "settings.reportFailed": "Izvješće nije moguće stvoriti."
+  "settings.reportFailed": "Izvješće nije moguće stvoriti.",
+  "meeting.reprocessNotesLanguageHint": "Najprije ponovno obradite transkript kako biste ovaj sastanak prebacili na {language}.",
+  "meeting.reprocessLanguageFailed": "Ponovna obrada na {language} nije uspjela. Jezik ovog sastanka i dalje je {current}.",
+  "recording.whichMeetingTitle": "Koji je ovo sastanak?",
+  "recording.whichMeetingBody": "Odaberite jedan za pokretanje AI bilješki.",
+  "recording.noneOfTheseMeetings": "Nijedan od ovih",
+  "recording.meetingChoicesLabel": "Sastanci u tijeku",
+  "upcoming.localOutlookNotReady": "Outlook (klasični) je otvoren, ali nije spreman. Jednom kliknite u prozor programa Outlook, pa pokušajte ponovno.",
+  "settings.macosCalendarAccount": "Kalendar macOS (lokalni)",
+  "settings.syncReconnectRequiredMacos": "Pristup kalendarima je isključen. Dopustite aplikaciji Gideon's Notizen pristup u odjeljku Postavke sustava › Privatnost i sigurnost › Kalendari i sinkronizacija će se nastaviti.",
+  "settings.openPrivacySettings": "Otvori postavke privatnosti",
+  "upcoming.connectMacosCalendar": "Poveži Kalendar macOS (lokalni)",
+  "upcoming.macosCalendar": "Kalendar macOS (lokalni)",
+  "upcoming.macosCalendarPermissionDenied": "Aplikaciji Gideon's Notizen potreban je pristup vašim kalendarima. Dopustite ga u Postavkama sustava i pokušajte ponovno.",
+  "upcoming.macosCalendarNotAnswered": "Zahtjev za pristup kalendarima ostao je bez odgovora. Pokušajte se ponovno povezati."
 }

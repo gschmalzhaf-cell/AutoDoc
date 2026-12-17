@@ -27,10 +27,10 @@ export const en = {
   'appearance.dark': 'Dark',
 
   'uiLanguage.title': 'App language',
-  'uiLanguage.description': 'Menus, buttons, and labels in Gideon\'s Notizen.',
+  'uiLanguage.description': "Menus, buttons, and labels in Gideon's Notizen.",
   'uiLanguage.offerTitle': 'Also use {language} for the app?',
   'uiLanguage.offerBody':
-    'Meeting notes will use {language}. You can also switch Gideon\'s Notizen’s buttons and menus to {language}.',
+    "Meeting notes will use {language}. You can also switch Gideon's Notizen’s buttons and menus to {language}.",
   'uiLanguage.offerConfirm': 'Use {language}',
   'uiLanguage.offerKeep': 'Keep current app language',
 
@@ -48,14 +48,57 @@ export const en = {
   'settings.reportSave': 'Save as file',
   'settings.reportGenerating': 'Creating…',
   'settings.reportCopied': 'The report was copied to the clipboard.',
-  'settings.reportSaved': 'The report was saved to your Downloads folder (Gideon\'s Notizen subfolder).',
+  'settings.reportSaved':
+    "The report was saved to your Downloads folder (Gideon's Notizen subfolder).",
   'settings.reportFailed': 'The report could not be created.',
   'settings.launchAtLoginDescription':
-    'Start Gideon\'s Notizen automatically when you sign in to your computer.',
-  'settings.launchAtLoginAria': 'Toggle launching Gideon\'s Notizen at login',
+    "Start Gideon's Notizen automatically when you sign in to your computer.",
+  'settings.launchAtLoginAria': "Toggle launching Gideon's Notizen at login",
   'settings.addGoogle': 'Add Google Calendar',
   'settings.addMicrosoft': 'Add Microsoft Outlook',
   'settings.connecting': 'Connecting...',
+  'settings.calendarsLoading': 'Loading calendars…',
+  'settings.calendarsLimit': 'You can choose up to {count} calendars.',
+  'onboarding.chooseCalendarsHint': 'You can change this later in Settings.',
+  // redesign P34: Settings calendars, picker sheet and onboarding
+  'settings.calendarsInUse': "Calendars Gideon's Notizen uses",
+  'settings.calendarsInUseHint':
+    "Gideon's Notizen shows meetings from these and uses them to name recordings.",
+  'settings.calendarsMore': '+{count}',
+  'settings.calendarsNone': 'None',
+  'settings.calendarsSearch': 'Search calendars',
+  'settings.calendarsNoMatch': 'No calendars match “{query}”.',
+  'settings.calendarsChosenCount': '{selected} of {max} calendars chosen',
+  'settings.calendarsKeepOneHint': 'One calendar has to stay on',
+  'settings.calendarMainTag': 'Main',
+  'settings.done': 'Done',
+  'settings.addLocalOutlookClassic': 'Add Outlook (classic)',
+  'settings.addMacosCalendarShort': 'Add macOS Calendar',
+  'settings.connectingGoogle': 'Finish signing in to Google in your browser…',
+  'settings.connectingMicrosoft': 'Finish signing in to Microsoft in your browser…',
+  'settings.connectingLocalOutlook': 'Connecting to Outlook (classic)…',
+  'settings.connectingMacos': 'Waiting for calendar access…',
+  'settings.alertLoadFailedTitle': 'Couldn’t load your calendars',
+  'settings.alertSaveFailedTitle': 'Couldn’t save your choice',
+  'settings.alertListUnavailableTitle': 'Only your main calendar',
+  'settings.alertListUnavailableBody':
+    "Gideon's Notizen can’t see the calendar list for this account.",
+  'settings.alertReconnectGoogleTitle': 'Choose more of your Google calendars',
+  'settings.alertReconnectGoogleBody':
+    "Sign in to Google once more to pick which calendars Gideon's Notizen reads, like shared or team calendars.",
+  'settings.signInToGoogle': 'Sign in to Google',
+  'settings.alertNoCalendarAccessTitle': "Gideon's Notizen can’t read your calendars",
+  'settings.alertNoCalendarAccessBody':
+    'Allow it in System Settings › Privacy & Security › Calendars.',
+  'settings.alertChoiceGoneTitle': 'Your calendars changed',
+  'settings.alertChoiceGoneBody': 'Choose again below.',
+  'settings.alertPrimaryMissingTitle': 'Can’t find the main calendar',
+  'settings.alertPrimaryMissingBody': 'Check it in Google Calendar, or choose other calendars.',
+  'onboarding.calendarsQuestion': "Which calendars should Gideon's Notizen use?",
+  'onboarding.waitingGoogle': 'Waiting for Google…',
+  'onboarding.waitingMicrosoft': 'Waiting for Microsoft…',
+  'upcoming.connectLocalOutlookClassic': 'Connect Outlook (classic)',
+  'upcoming.connectMacosCalendarShort': 'Connect macOS Calendar',
   'settings.syncUnsupportedMailbox':
     'Calendar sync is unavailable for this Microsoft mailbox type.',
   'settings.syncReconnectRequired':
@@ -71,13 +114,13 @@ export const en = {
   'settings.meetingLanguageUnavailable':
     '{language} isn’t available on this {machine}. New recordings use English.',
   'settings.videoPlayback': 'Video playback',
-  'settings.watermarkTitle': 'Gideon\'s Notizen watermark',
+  'settings.watermarkTitle': "Gideon's Notizen watermark",
   'settings.watermarkDescription':
-    'Show “Meeting notes by Gideon\'s Notizen” while watching recorded video. Original recordings stay unchanged.',
-  'settings.watermarkAria': 'Show Gideon\'s Notizen watermark on recorded video',
+    "Show “Meeting notes by Gideon's Notizen” while watching recorded video. Original recordings stay unchanged.",
+  'settings.watermarkAria': "Show Gideon's Notizen watermark on recorded video",
   'settings.analytics': 'Analytics & Crash Reports',
   'settings.analyticsDescription':
-    'Share anonymous usage data and crash reports to help improve Gideon\'s Notizen. Meeting content stays local, and technical logs are optional.',
+    "Share anonymous usage data and crash reports to help improve Gideon's Notizen. Meeting content stays local, and technical logs are optional.",
   'settings.analyticsAria': 'Toggle analytics and crash reports',
   'settings.diagnosticLogsTitle': 'Attach technical app logs to error reports',
   'settings.diagnosticLogsDescription':
@@ -93,25 +136,25 @@ export const en = {
   'settings.otherLocalData': 'Other local app data',
   'settings.total': 'Total',
   'settings.uninstallGuidanceWindows':
-    'Windows uninstall can optionally remove Gideon\'s Notizen local data. Use the controls here any time you want to reclaim space without uninstalling.',
+    "Windows uninstall can optionally remove Gideon's Notizen local data. Use the controls here any time you want to reclaim space without uninstalling.",
   'settings.uninstallGuidanceMac':
-    'Deleting Gideon\'s Notizen from Applications does not remove local data on macOS. Use the controls here to reclaim space or reset the app.',
+    "Deleting Gideon's Notizen from Applications does not remove local data on macOS. Use the controls here to reclaim space or reset the app.",
   'settings.removeDownloads': 'Remove Downloaded AI Components',
   'settings.removingDownloads': 'Removing Downloaded AI...',
   'settings.removeDownloadsConfirm':
-    'Remove the downloaded AI components from this machine? Gideon\'s Notizen will download them again the next time they are needed.',
+    "Remove the downloaded AI components from this machine? Gideon's Notizen will download them again the next time they are needed.",
   'settings.removeDownloadsDone':
-    'Downloaded AI components removed. Gideon\'s Notizen will re-download them when needed.',
+    "Downloaded AI components removed. Gideon's Notizen will re-download them when needed.",
   'settings.removeDownloadsFailed': 'Failed to remove downloaded AI components.',
-  'settings.deleteAllData': 'Delete All Local Gideon\'s Notizen Data',
-  'settings.deletingAllData': 'Restarting Gideon\'s Notizen...',
+  'settings.deleteAllData': "Delete All Local Gideon's Notizen Data",
+  'settings.deletingAllData': "Restarting Gideon's Notizen...",
   'settings.deleteAllDataConfirm':
-    'Delete all local Gideon\'s Notizen data and restart? This removes recordings, transcripts, settings, and downloaded AI components from this machine.',
-  'settings.deleteAllDataRestarting': 'Restarting Gideon\'s Notizen and clearing local data...',
-  'settings.deleteAllDataFailed': 'Failed to delete local Gideon\'s Notizen data.',
+    "Delete all local Gideon's Notizen data and restart? This removes recordings, transcripts, settings, and downloaded AI components from this machine.",
+  'settings.deleteAllDataRestarting': "Restarting Gideon's Notizen and clearing local data...",
+  'settings.deleteAllDataFailed': "Failed to delete local Gideon's Notizen data.",
   'settings.about': 'About',
   'settings.licenses': 'Open-source and model licenses',
-  'settings.version': 'Gideon\'s Notizen v{version}',
+  'settings.version': "Gideon's Notizen v{version}",
   'settings.checkForUpdates': 'Check for updates',
   'settings.updatesDisabledQa': 'Updates disabled in QA builds',
   'settings.checking': 'Checking...',
@@ -218,16 +261,63 @@ export const en = {
   'upcoming.connectMicrosoft': 'Connect Microsoft Outlook',
   'upcoming.connectFailed':
     "We couldn't connect {provider}. Check the permission prompt and try again.",
+  'upcoming.connectLocalOutlookFailed':
+    "We couldn't connect Outlook (classic). Open Outlook (classic), then try again.",
+  'upcoming.localOutlookStarting':
+    'Outlook (classic) is still starting. Wait a minute or two, then try again.',
+  'upcoming.allDay': 'All day',
   'upcoming.googleCalendar': 'Google Calendar',
   'upcoming.microsoftOutlook': 'Microsoft Outlook',
-  'upcoming.recurring': 'Recurring',
-  'upcoming.autoRecording': 'Auto-recording',
-  'upcoming.autoRecordingSeries': 'Auto-recording series',
+  'calendar.providerLocalOutlook': 'Outlook (classic)',
+  'calendar.providerMacos': 'macOS Calendar',
+  'calendar.onThisPc': 'on this PC',
+  'calendar.onThisMac': 'on this Mac',
+  'recording.noneOfTheseMeetingsHint': 'Keep recording without a calendar meeting',
+  // redesign P5: Upcoming alerts, connect errors and event cards
+  'upcoming.alertSavedAt': 'Showing events saved at {time}.',
+  'upcoming.alertTryLater': 'Try again in a moment.',
+  'upcoming.alertOutlookClosedTitle': 'Outlook (classic) is closed',
+  'upcoming.alertOutlookClosedBody': 'Open it to see your events.',
+  'upcoming.openOutlook': 'Open Outlook',
+  'upcoming.alertOutlookWaitingTitle': 'Outlook (classic) is waiting for you',
+  'upcoming.alertOutlookWaitingBody': 'Click into the Outlook window once, then try again.',
+  'upcoming.alertOutlookFailedTitle': 'Outlook (classic) couldn’t update',
+  'upcoming.alertProviderFailedTitle': '{provider} couldn’t update',
+  'upcoming.alertMacosChangedTitle': 'Your macOS calendars changed',
+  'upcoming.alertMacosChangedBody': "Choose which ones Gideon's Notizen should show.",
+  'upcoming.alertChooseCalendars': 'Choose calendars',
+  'upcoming.alertNoAccessTitle': "Gideon's Notizen can’t see your calendars",
+  'upcoming.alertNoAccessBody': 'Turn on calendar access in System Settings.',
+  'upcoming.alertConnectFailedTitle': 'Couldn’t connect {provider}',
+  'upcoming.alertConnectFailedBody': 'Check the permission prompt and try again.',
+  'upcoming.alertConnectOutlookTitle': 'Couldn’t connect Outlook (classic)',
+  'upcoming.alertConnectOutlookBody': 'Open Outlook (classic), then try again.',
+  'upcoming.alertOutlookStartingTitle': 'Outlook (classic) is still starting',
+  'upcoming.alertOutlookStartingBody': 'Wait a minute or two, then try again.',
+  'upcoming.alertOutlookNotReadyTitle': 'Outlook (classic) is open but not ready',
+  'upcoming.alertNeedsAccessTitle': "Gideon's Notizen needs calendar access",
+  'upcoming.alertNeedsAccessBody': 'Allow it in System Settings, then try again.',
+  'upcoming.alertNotAnsweredTitle': 'Calendar access wasn’t answered',
+  'upcoming.alertNotAnsweredBody': 'Try connecting again.',
+  'upcoming.autoRecordPill': 'Auto-record',
+  'upcoming.repeatsTipTitle': 'Repeats',
+  'upcoming.repeatsTipBody': 'This meeting is part of a series.',
+  // redesign P2: "Always pick it" for repeating meetings
+  'recording.alwaysPickTitle': 'Recording “{title}”',
+  'recording.alwaysPickBody':
+    'It repeats. Pick it automatically when it overlaps with another meeting?',
+  'recording.alwaysPickYes': 'Always pick it',
+  'recording.alwaysPickNo': 'Ask each time',
+  'upcoming.pickedAutoTipTitle': 'Picked automatically',
+  'upcoming.pickedAutoTipBody':
+    "When this meeting overlaps another, Gideon's Notizen picks it without asking.",
+  'upcoming.pickedAutoLabel': 'Picked automatically when meetings overlap',
+  'upcoming.stopPickingAutomatically': 'Stop picking automatically',
+  'upcoming.stopPickingFailed': 'Couldn’t update this meeting. Try again.',
   'upcoming.autoRecordOn': 'Auto-record: On',
   'upcoming.autoRecordOff': 'Auto-record: Off',
   'upcoming.autoRecordSeries': 'Auto-record: Series',
   'upcoming.enableAutoRecord': 'Enable auto-record',
-  'upcoming.disableAutoRecord': 'Disable auto-record',
   'upcoming.thisMeeting': 'This meeting',
   'upcoming.thisMeetingHint': 'Auto-record just this one',
   'upcoming.allInSeries': 'All in series',
@@ -244,12 +334,12 @@ export const en = {
   'recording.chooseWindow': 'Choose a window.',
   'recording.selectWindow': 'Select window',
   'recording.selectWindowToRecord': 'Select a window to record',
-  'recording.highlightedWindow': 'Gideon\'s Notizen highlighted the most likely meeting window.',
+  'recording.highlightedWindow': "Gideon's Notizen highlighted the most likely meeting window.",
   'recording.detectedMeeting': 'Detected meeting',
   'recording.suggestedWindow': 'Suggested window',
   'recording.wouldYouLikeToStart': 'Would you like to start AI notes?',
   'recording.screenPermission':
-    'Gideon\'s Notizen needs Screen Recording access. If you just enabled it, fully quit and reopen Gideon\'s Notizen, then press Record again.',
+    "Gideon's Notizen needs Screen Recording access. If you just enabled it, fully quit and reopen Gideon's Notizen, then press Record again.",
 
   'notesReady.title': 'Notes Ready',
   'notesReady.body': 'Notes are ready.',
@@ -265,9 +355,9 @@ export const en = {
   'tray.quitApp': 'Quit {app}',
   'tray.recordingTooltip': '{app} — recording',
 
-  'update.readyTitle': 'Gideon\'s Notizen update ready',
+  'update.readyTitle': "Gideon's Notizen update ready",
   'update.readyBody': 'Restart to install.',
-  'update.savingRecordingTitle': 'Gideon\'s Notizen is still saving your recording',
+  'update.savingRecordingTitle': "Gideon's Notizen is still saving your recording",
 
   'setup.checkingEngine': 'Checking transcription engine...',
   'setup.checkingBackend': 'Checking {backend}...',
@@ -298,12 +388,13 @@ export const en = {
   'common.dismiss': 'Dismiss',
   'common.delete': 'Delete',
   'common.save': 'Save',
+  'common.tryAgain': 'Try again',
   'common.pc': 'PC',
   'common.mac': 'Mac',
 
   'onboarding.chooseMeetingLanguage': 'Choose your meeting language',
   'onboarding.meetingLanguageBody':
-    'Gideon\'s Notizen transcribes and writes notes in this language. You can change it later in Settings.',
+    "Gideon's Notizen transcribes and writes notes in this language. You can change it later in Settings.",
   'onboarding.openSettingsAgain': 'Open Settings again',
   'onboarding.continue': 'Continue →',
   'onboarding.enableScreenRecording': 'Enable Screen Recording',
@@ -317,7 +408,7 @@ export const en = {
     'Reprocessing failed. Your previous transcript and notes are still available.',
   'meeting.wrappingUp': 'Wrapping up this recording. It should finish appearing in a moment.',
   'meeting.notesSlowTitle': 'Notes are taking longer than usual.',
-  'meeting.notesSlowBody': 'Gideon\'s Notizen is still waiting for the local AI model to respond.',
+  'meeting.notesSlowBody': "Gideon's Notizen is still waiting for the local AI model to respond.",
   'meeting.regenerateNotes': 'Regenerate notes',
   'meeting.tryAgain': 'Try again',
   'meeting.viewTranscript': 'View transcript',
@@ -327,9 +418,9 @@ export const en = {
   'meeting.add': '+ Add',
   'meeting.analyzingTranscript': 'Analyzing transcript...',
   'meeting.noStructuredNotes':
-    'Gideon\'s Notizen could not turn this transcript into structured notes. The transcript is still available below.',
+    "Gideon's Notizen could not turn this transcript into structured notes. The transcript is still available below.",
   'meeting.ollamaMemory':
-    'Gideon\'s Notizen could not generate notes because Ollama did not have enough available RAM.',
+    "Gideon's Notizen could not generate notes because Ollama did not have enough available RAM.",
   'meeting.segmentationFailed': 'Segmentation failed. Try retrying above.',
   'meeting.noCategoryYet': 'No {category} recorded yet.',
   'meeting.exportDisabledAfterRecording': 'Notes are available after this recording finishes.',
@@ -342,7 +433,7 @@ export const en = {
   'meeting.settingUpModel': 'Setting up the local AI model...',
   'meeting.processing': 'Processing...',
   'meeting.writingNotes':
-    'Gideon\'s Notizen is writing structured notes from the transcript, right on this device. This can take a few minutes for longer meetings.',
+    "Gideon's Notizen is writing structured notes from the transcript, right on this device. This can take a few minutes for longer meetings.",
   'meeting.languageAria': 'Meeting language: {language}',
   'meeting.languageOptionsAria': 'Meeting language options',
   'meeting.reprocessTranscriptHint':
@@ -360,7 +451,32 @@ export const en = {
   'meeting.confirmDelete': 'Confirm Delete',
 
   'machine.pc': 'PC',
-  'machine.mac': 'Mac'
+  'machine.mac': 'Mac',
+
+  // What's new (1.3.6)
+  'nav.whatsNew': "What's new",
+  'whatsNew.title': "What's new in Gideon's Notizen",
+  'whatsNew.cardTitle': "New in Gideon's Notizen {version}",
+  'whatsNew.releaseHeading': "Gideon's Notizen {version}",
+  'whatsNew.allReleaseNotes': 'Full changelog on GitHub',
+  'whatsNew.releaseNotes': 'Release notes',
+  'whatsNew.openUpcoming': 'Open Upcoming',
+  'whatsNew.contributedBy': 'Contributed by {name}',
+  'whatsNew.v136CalendarChoiceTitle': 'Choose your calendars',
+  'whatsNew.v136CalendarChoiceBody':
+    "Pick which of your Google calendars Gideon's Notizen reads your meetings from.",
+  'whatsNew.v136MacosCalendarTitle': 'macOS Calendar',
+  'whatsNew.v136MacosCalendarBody':
+    'Add the calendars already in the Calendar app, including iCloud and Exchange.',
+  'whatsNew.v136OutlookClassicTitle': 'Outlook (classic)',
+  'whatsNew.v136OutlookClassicBody':
+    'Read meetings straight from Outlook on this PC, without signing in.',
+  'whatsNew.v136MeetingChooserTitle': 'Which meeting is this?',
+  'whatsNew.v136MeetingChooserBody':
+    "When two meetings overlap, Gideon's Notizen asks which one you're in. A repeating meeting can be picked automatically.",
+  'whatsNew.v136UpcomingTitle': 'A clearer Upcoming',
+  'whatsNew.v136UpcomingBody':
+    "Each meeting shows its calendar's colour and source, and stays visible when you're offline."
 } as const
 
 export type MessageKey = keyof typeof en

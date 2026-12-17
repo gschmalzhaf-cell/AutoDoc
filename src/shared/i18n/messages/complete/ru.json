@@ -503,5 +503,19 @@
   "settings.reportGenerating": "Создаётся…",
   "settings.reportCopied": "Отчёт скопирован в буфер обмена.",
   "settings.reportSaved": "Отчёт сохранён в подпапке Gideon's Notizen папки «Загрузки».",
-  "settings.reportFailed": "Не удалось создать отчёт."
+  "settings.reportFailed": "Не удалось создать отчёт.",
+  "meeting.reprocessNotesLanguageHint": "Сначала переработайте транскрипт, чтобы перевести эту встречу на {language}.",
+  "meeting.reprocessLanguageFailed": "Переработка на {language} не удалась. Язык этой встречи по-прежнему {current}.",
+  "recording.whichMeetingTitle": "Что это за встреча?",
+  "recording.whichMeetingBody": "Выберите одну, чтобы запустить заметки ИИ.",
+  "recording.noneOfTheseMeetings": "Ни одна из этих",
+  "recording.meetingChoicesLabel": "Текущие встречи",
+  "upcoming.localOutlookNotReady": "Outlook (классический) открыт, но ещё не готов. Щёлкните один раз в окне Outlook и повторите попытку.",
+  "settings.macosCalendarAccount": "Календарь macOS (локальный)",
+  "settings.syncReconnectRequiredMacos": "Доступ к календарям отключён. Разрешите Gideon's Notizen доступ в разделе Системные настройки › Конфиденциальность и безопасность › Календари, и синхронизация возобновится.",
+  "settings.openPrivacySettings": "Открыть настройки конфиденциальности",
+  "upcoming.connectMacosCalendar": "Подключить Календарь macOS (локальный)",
+  "upcoming.macosCalendar": "Календарь macOS (локальный)",
+  "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen нужен доступ к вашим календарям. Разрешите его в Системных настройках и повторите попытку.",
+  "upcoming.macosCalendarNotAnswered": "Запрос на доступ к календарям остался без ответа. Попробуйте подключиться ещё раз."
 }

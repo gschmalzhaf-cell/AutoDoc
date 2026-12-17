@@ -21,6 +21,7 @@
     "dev:status:win": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/manage-dev-session.ps1 status",
     "dev:stop:win": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/manage-dev-session.ps1 stop",
     "dev:restart:win": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/manage-dev-session.ps1 restart",
+    "dev:patch-electron-calendar": "bash scripts/dev-patch-electron-calendar.sh",
     "format": "prettier --write .",
     "lint": "eslint --cache .",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
@@ -68,7 +69,7 @@
     "generate:readme-media": "node scripts/generate-readme-media.js",
     "test:onboarding": "npm run build && npm run test:run -- src/renderer/src/components/onboarding/__tests__/TranscriptionStep.test.tsx src/renderer/src/pages/__tests__/Onboarding.test.tsx && npm run test:main:run -- src/main/services/__tests__/whisper-onboarding-install.test.ts src/main/services/__tests__/ollama-onboarding-install.test.ts && npm run test:e2e -- e2e/onboarding-smoke.spec.ts e2e/onboarding-journey.spec.ts",
     "test:pr:onboarding": "npm run build && npm run test:run -- src/renderer/src/components/onboarding/__tests__/TranscriptionStep.test.tsx src/renderer/src/pages/__tests__/Onboarding.test.tsx && npm run test:main:run -- src/main/services/__tests__/ollama-onboarding-install.test.ts && npm run test:e2e -- e2e/onboarding-smoke.spec.ts e2e/onboarding-journey.spec.ts",
-    "test:pr:recording": "npm run test:run -- src/renderer/src/App.test.tsx src/renderer/src/components/EventCard.test.tsx src/renderer/src/components/__tests__/RecordingBanner.test.tsx src/renderer/src/components/__tests__/RecordingControls.test.tsx src/renderer/src/pages/Recordings.test.tsx src/renderer/src/pages/Upcoming.test.tsx src/renderer/src/services/__tests__/recording-capture.test.ts src/renderer/src/services/__tests__/window-detection.test.ts src/renderer/src/stores/__tests__/recording.test.ts && npm run test:main:run -- src/main/services/__tests__/recording.test.ts src/main/services/__tests__/detection.test.ts src/main/services/__tests__/calendar-dedupe.test.ts",
+    "test:pr:recording": "npm run test:run -- src/renderer/src/App.test.tsx src/renderer/src/components/EventCard.test.tsx src/renderer/src/components/__tests__/RecordingBanner.test.tsx src/renderer/src/components/__tests__/RecordingControls.test.tsx src/renderer/src/pages/Recordings.test.tsx src/renderer/src/pages/Upcoming.test.tsx src/renderer/src/services/__tests__/recording-capture.test.ts src/renderer/src/services/__tests__/window-detection.test.ts src/renderer/src/stores/__tests__/recording.test.ts src/shared/__tests__/calendar-selection.test.ts src/shared/__tests__/meeting-app.test.ts && npm run test:main:run -- src/main/services/__tests__/recording.test.ts src/main/services/__tests__/detection.test.ts src/main/services/__tests__/detection-meeting-choice.test.ts src/main/services/__tests__/calendar-dedupe.test.ts src/main/services/__tests__/calendar-google-self-response.test.ts src/main/services/__tests__/calendar-microsoft-self-response.test.ts",
     "test:pr:processing": "npm run test:run -- src/renderer/src/components/onboarding/__tests__/OllamaStep.test.tsx src/renderer/src/components/onboarding/__tests__/TranscriptionStep.test.tsx src/renderer/src/components/__tests__/TranscriptView.test.tsx src/renderer/src/components/__tests__/TranscriptionBadge.test.tsx src/renderer/src/pages/MeetingDetail.test.tsx src/renderer/src/pages/Recordings.test.tsx && npm run test:main:run -- src/main/services/__tests__/audio-converter.test.ts src/main/services/__tests__/ollama-onboarding-install.test.ts src/main/services/__tests__/segmentation.test.ts src/main/services/__tests__/speaker-alignment.test.ts src/main/services/__tests__/startup-scan.test.ts src/main/services/__tests__/transcript-guardrails.test.ts src/main/services/__tests__/transcription.test.ts src/main/services/__tests__/whisper-manager.test.ts",
     "test:pr:ai": "npm run test:run -- src/renderer/src/components/__tests__/SpeakerLegend.test.tsx src/renderer/src/pages/AskAI.test.tsx src/renderer/src/pages/MeetingDetail.test.tsx src/renderer/src/pages/Search.test.tsx && npm run test:main:run -- src/main/ipc/__tests__/chat-ipc.test.ts src/main/services/__tests__/llm.test.ts",
     "test:pr:settings": "npm run test:run -- src/renderer/src/App.test.tsx src/renderer/src/components/PageHeader.test.tsx src/renderer/src/components/Sidebar.test.tsx src/renderer/src/pages/Settings.test.tsx && npm run test:main:run -- src/main/ipc/__tests__/prefs-ipc.test.ts src/main/services/__tests__/main-window.test.ts src/main/services/__tests__/token-store.test.ts",
@@ -112,14 +113,14 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
     "@vitest/coverage-v8": "^3.2.6",
-    "electron": "44.10.0",
+    "electron": "44.12.0",
     "electron-builder": "^26.15.3",
     "electron-vite": "^5.0.0",
     "eslint": "^9.39.1",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
-    "js-yaml": "4.3.0",
+    "js-yaml": "4.3.2",
     "jsdom": "^25.0.1",
     "prettier": "^3.7.4",
     "react": "^19.2.1",
@@ -133,10 +134,10 @@
     "zustand": "^5.0.2"
   },
   "overrides": {
-    "dompurify": "3.4.12",
-    "fast-uri": "3.1.4",
-    "js-yaml": "4.3.0",
+    "dompurify": "3.4.17",
+    "fast-uri": "3.1.9",
+    "js-yaml": "4.3.2",
     "protobufjs": "7.6.5",
-    "qs": "6.15.3"
+    "qs": "6.16.1"
   }
 }

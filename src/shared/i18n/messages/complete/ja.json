@@ -503,5 +503,19 @@
   "settings.reportGenerating": "作成中…",
   "settings.reportCopied": "レポートはクリップボードにコピーされました。",
   "settings.reportSaved": "レポートはダウンロードフォルダー内のGideon's Notizenサブフォルダーに保存されました。",
-  "settings.reportFailed": "レポートを作成できませんでした。"
+  "settings.reportFailed": "レポートを作成できませんでした。",
+  "meeting.reprocessNotesLanguageHint": "{language}に切り替えるには、まず文字起こしを再処理してください。",
+  "meeting.reprocessLanguageFailed": "{language}での再処理に失敗しました。この会議の言語は引き続き{current}です。",
+  "recording.whichMeetingTitle": "どの会議ですか？",
+  "recording.whichMeetingBody": "選択するとAIノートを開始します。",
+  "recording.noneOfTheseMeetings": "該当なし",
+  "recording.meetingChoicesLabel": "進行中の会議",
+  "upcoming.localOutlookNotReady": "Outlook (classic) は開いていますが、準備ができていません。Outlook のウィンドウを一度クリックしてから、もう一度お試しください。",
+  "settings.macosCalendarAccount": "macOS カレンダー (ローカル)",
+  "settings.syncReconnectRequiredMacos": "カレンダーへのアクセスがオフになっています。システム設定 › プライバシーとセキュリティ › カレンダーで Gideon's Notizen を許可すると、同期が再開されます。",
+  "settings.openPrivacySettings": "プライバシー設定を開く",
+  "upcoming.connectMacosCalendar": "macOS カレンダー (ローカル) を接続",
+  "upcoming.macosCalendar": "macOS カレンダー (ローカル)",
+  "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen にはカレンダーへのアクセスが必要です。システム設定で許可してから、もう一度お試しください。",
+  "upcoming.macosCalendarNotAnswered": "カレンダーへのアクセス要求に応答がありませんでした。もう一度接続してください。"
 }

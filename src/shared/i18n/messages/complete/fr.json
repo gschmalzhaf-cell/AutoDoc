@@ -503,5 +503,19 @@
   "settings.reportGenerating": "Création…",
   "settings.reportCopied": "Le rapport a été copié dans le presse-papiers.",
   "settings.reportSaved": "Le rapport a été enregistré dans le sous-dossier Gideon's Notizen de votre dossier Téléchargements.",
-  "settings.reportFailed": "Le rapport n’a pas pu être créé."
+  "settings.reportFailed": "Le rapport n’a pas pu être créé.",
+  "meeting.reprocessNotesLanguageHint": "Retraitez d’abord la transcription pour passer cette réunion en {language}.",
+  "meeting.reprocessLanguageFailed": "Le retraitement en {language} a échoué. La langue de cette réunion reste {current}.",
+  "recording.whichMeetingTitle": "De quelle réunion s’agit-il ?",
+  "recording.whichMeetingBody": "Choisissez-en une pour démarrer les notes IA.",
+  "recording.noneOfTheseMeetings": "Aucune de celles-ci",
+  "recording.meetingChoicesLabel": "Réunions en cours",
+  "upcoming.localOutlookNotReady": "Outlook (classic) est ouvert, mais pas prêt. Cliquez une fois dans la fenêtre d’Outlook, puis réessayez.",
+  "settings.macosCalendarAccount": "Calendrier macOS (local)",
+  "settings.syncReconnectRequiredMacos": "L’accès aux calendriers est désactivé. Autorisez Gideon's Notizen dans Réglages Système › Confidentialité et sécurité › Calendriers pour reprendre la synchronisation.",
+  "settings.openPrivacySettings": "Ouvrir les réglages de confidentialité",
+  "upcoming.connectMacosCalendar": "Connecter Calendrier macOS (local)",
+  "upcoming.macosCalendar": "Calendrier macOS (local)",
+  "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen a besoin d’accéder à vos calendriers. Autorisez-le dans Réglages Système, puis réessayez.",
+  "upcoming.macosCalendarNotAnswered": "La demande d’accès aux calendriers n’a pas reçu de réponse. Réessayez de vous connecter."
 }

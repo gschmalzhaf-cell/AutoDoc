@@ -503,5 +503,19 @@
   "settings.reportGenerating": "Opretter…",
   "settings.reportCopied": "Rapporten blev kopieret til udklipsholderen.",
   "settings.reportSaved": "Rapporten blev gemt i Gideon's Notizen-undermappen i din downloadsmappe.",
-  "settings.reportFailed": "Rapporten kunne ikke oprettes."
+  "settings.reportFailed": "Rapporten kunne ikke oprettes.",
+  "meeting.reprocessNotesLanguageHint": "Genbehandl først transskriptionen for at skifte dette møde til {language}.",
+  "meeting.reprocessLanguageFailed": "Genbehandling på {language} mislykkedes. Dette mødes sprog er stadig {current}.",
+  "recording.whichMeetingTitle": "Hvilket møde er det?",
+  "recording.whichMeetingBody": "Vælg ét for at starte AI-noter.",
+  "recording.noneOfTheseMeetings": "Ingen af disse",
+  "recording.meetingChoicesLabel": "Igangværende møder",
+  "upcoming.localOutlookNotReady": "Outlook (klassisk) er åbent, men ikke klar. Klik én gang i Outlook-vinduet, og prøv igen.",
+  "settings.macosCalendarAccount": "macOS Kalender (lokal)",
+  "settings.syncReconnectRequiredMacos": "Adgang til kalendere er slået fra. Giv Gideon's Notizen adgang i Systemindstillinger › Anonymitet og sikkerhed › Kalendere, så genoptages synkroniseringen.",
+  "settings.openPrivacySettings": "Åbn indstillinger for anonymitet",
+  "upcoming.connectMacosCalendar": "Tilslut macOS Kalender (lokal)",
+  "upcoming.macosCalendar": "macOS Kalender (lokal)",
+  "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen har brug for adgang til dine kalendere. Giv adgang i Systemindstillinger, og prøv igen.",
+  "upcoming.macosCalendarNotAnswered": "Anmodningen om adgang til kalendere blev ikke besvaret. Prøv at oprette forbindelse igen."
 }

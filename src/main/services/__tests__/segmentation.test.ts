@@ -8,6 +8,8 @@ import { NotesRepository } from '../notes-repository'
 import * as notesScanPipeline from '../notes-scan-pipeline'
 import * as windowsRuntime from '../windows-transcription-runtime'
 import { computeLegacyNotesRevision } from '../notes-revision'
+import { beginShutdown, cancelShutdown } from '../shutdown-state'
+import { createOllamaStartCancelledError } from '../ollama-start-cancelled'
 import { DEFAULT_OLLAMA_MODEL, LOW_SPEC_MAC_OLLAMA_MODEL } from '../../../shared/constants'
 
 const mocks = vi.hoisted(() => ({
@@ -1871,6 +1873,118 @@ describe('SegmentationService', () => {
     expect(onComplete).not.toHaveBeenCalled()
   })
 
+  describe('a job interrupted by quit', () => {
+    afterEach(() => {
+      cancelShutdown()
+      fsMock.access.mockReset()
+      fsMock.readFile.mockReset()
+      fsMock.stat.mockReset()
+    })
+
+    async function runFailingJob(error: Error): Promise<ReturnType<typeof vi.spyOn>> {
+      processJob = vi.spyOn(service as any, 'processJob').mockRejectedValue(error)
+      const markFailed = vi.spyOn(service as any, 'markFailed').mockResolvedValue(undefined)
+      ;(service as any).queue = ['m1']
+      await (service as any).processNext()
+      return markFailed
+    }
+    let processJob: ReturnType<typeof vi.spyOn>
+    const statusSends = (send: ReturnType<typeof vi.fn>): unknown[] =>
+      send.mock.calls
+        .filter(([channel]) => channel === 'segmentation:status-changed')
+        .map(([, payload]) => (payload as { status: string }).status)
+
+    it('is left pending while the app shuts down', async () => {
+      beginShutdown()
+      const markFailed = await runFailingJob(new Error('fetch failed'))
+      expect(markFailed).not.toHaveBeenCalled()
+      expect(mocks.logAutodocFailure).not.toHaveBeenCalled()
+      expect(mocks.logAutodocEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'notes job interrupted by shutdown; left pending' })
+      )
+    })
+
+    it('does not tell the renderer anything extra while the app shuts down', async () => {
+      const send = vi.fn()
+      vi.mocked(BrowserWindow.getAllWindows).mockReturnValue([{ webContents: { send } }] as any)
+      beginShutdown()
+      await runFailingJob(new Error('fetch failed'))
+      expect(statusSends(send)).not.toContain('pending')
+    })
+
+    it('reports a start cancelled in a running app as pending, once, without spinning', async () => {
+      fsMock.access.mockRejectedValue(new Error('ENOENT'))
+      const send = vi.fn()
+      vi.mocked(BrowserWindow.getAllWindows).mockReturnValue([{ webContents: { send } }] as any)
+      const markFailed = await runFailingJob(createOllamaStartCancelledError())
+      expect(markFailed).not.toHaveBeenCalled()
+      expect(mocks.logAutodocFailure).not.toHaveBeenCalled()
+      expect(statusSends(send)).toEqual(['pending'])
+      // Not re-queued: readiness rejects at once while Ollama is stopped, so that would loop.
+      expect(processJob).toHaveBeenCalledTimes(1)
+      expect((service as any).queue).toEqual([])
+      expect(service.hasActiveOrQueuedWork()).toBe(false)
+    })
+
+    it('keeps the existing notes status when a regenerate is cancelled', async () => {
+      fsMock.access.mockImplementation(async (path) => {
+        if (String(path).endsWith('segments.json')) return undefined
+        throw new Error('ENOENT')
+      })
+      const send = vi.fn()
+      vi.mocked(BrowserWindow.getAllWindows).mockReturnValue([{ webContents: { send } }] as any)
+      await runFailingJob(createOllamaStartCancelledError())
+      expect(statusSends(send)).toEqual(['complete'])
+    })
+
+    it('marks the restated status interrupted and carries the persisted failure', async () => {
+      const persisted = JSON.stringify({
+        error: 'Notes generation produced no accepted items',
+        errorCode: 'llm-empty-output',
+        retries: 1,
+        status: 'failed',
+        userReason: 'No notes were generated.'
+      })
+      fsMock.access.mockResolvedValue(undefined)
+      fsMock.readFile.mockImplementation(async (path) => {
+        if (String(path).endsWith('segments.error')) return persisted
+        throw new Error('ENOENT')
+      })
+      fsMock.stat.mockImplementation((async (path: unknown) => ({
+        mtimeMs: String(path).endsWith('segments.error') ? 200 : 100
+      })) as any)
+      const send = vi.fn()
+      vi.mocked(BrowserWindow.getAllWindows).mockReturnValue([{ webContents: { send } }] as any)
+      await runFailingJob(createOllamaStartCancelledError())
+      expect(send).toHaveBeenCalledWith(
+        'segmentation:status-changed',
+        expect.objectContaining({
+          meetingId: 'm1',
+          status: 'failed',
+          errorCode: 'llm-empty-output',
+          userReason: 'No notes were generated.',
+          interrupted: true
+        })
+      )
+    })
+
+    it('marks every other restated status interrupted too', async () => {
+      fsMock.access.mockRejectedValue(new Error('ENOENT'))
+      const send = vi.fn()
+      vi.mocked(BrowserWindow.getAllWindows).mockReturnValue([{ webContents: { send } }] as any)
+      await runFailingJob(createOllamaStartCancelledError())
+      expect(send).toHaveBeenCalledWith(
+        'segmentation:status-changed',
+        expect.objectContaining({ status: 'pending', interrupted: true })
+      )
+    })
+
+    it('still fails a real error when the app is running', async () => {
+      const markFailed = await runFailingJob(new Error('Ollama unavailable'))
+      expect(markFailed).toHaveBeenCalledTimes(1)
+    })
+  })
+
   it.each([true, false])(
     'persists and restores substantial-empty failure (writer skipped: %s)',
     async (writerSkipped) => {
@@ -2130,6 +2244,48 @@ describe('SegmentationService', () => {
     expect(service.isHeldForInteractiveAnswer()).toBe(false)
     expect((service as any).queue).toEqual([])
     expect((service as any).interactiveResumeJobs.size).toBe(0)
+  })
+
+  // A direct request (e.g. a new transcript) means the running job read an outdated
+  // transcript; a recovery scan only found the meeting without notes.
+  it.each([
+    ['direct', 2],
+    ['recovery-scan', 1]
+  ] as const)('a %s request during a notes run leads to %i run(s)', async (source, runs) => {
+    const firstRun = deferred<undefined>()
+    vi.spyOn(service as any, 'captureDirSnapshot').mockResolvedValue(undefined)
+    const job = vi
+      .spyOn(service as any, 'processJob')
+      .mockReturnValueOnce(firstRun.promise)
+      .mockResolvedValue(undefined)
+    service.enqueue('reprocessed')
+    await vi.waitFor(() => expect(job).toHaveBeenCalledTimes(1))
+
+    service.enqueue('reprocessed', source)
+    firstRun.resolve(undefined)
+
+    await vi.waitFor(() => expect(job).toHaveBeenCalledTimes(runs))
+    await vi.waitFor(() => expect((service as any).processing).toBe(false))
+    expect(job).toHaveBeenCalledTimes(runs)
+  })
+
+  it('leaves the rerun to a pending Ollama retry', async () => {
+    const firstRun = deferred<undefined>()
+    vi.spyOn(service as any, 'captureDirSnapshot').mockResolvedValue(undefined)
+    const job = vi
+      .spyOn(service as any, 'processJob')
+      .mockReturnValueOnce(firstRun.promise)
+      .mockResolvedValue(undefined)
+    service.enqueue('deferred')
+    await vi.waitFor(() => expect(job).toHaveBeenCalledTimes(1))
+
+    service.enqueue('deferred')
+    // The running job deferred for Ollama and scheduled its own retry.
+    ;(service as any).ollamaGenerationDeferCounts.set('deferred', 1)
+    firstRun.resolve(undefined)
+
+    await vi.waitFor(() => expect((service as any).processing).toBe(false))
+    expect(job).toHaveBeenCalledTimes(1)
   })
 
   it('does not report stale completion while a dequeued job captures its snapshot', async () => {
@@ -2682,6 +2838,26 @@ describe('SegmentationService', () => {
     expect(fsMock.writeFile).not.toHaveBeenCalled()
     expect(enqueueSpy).toHaveBeenCalledWith('m-ollama', 'direct')
     vi.useRealTimers()
+  })
+
+  it('drops an Ollama retry that fires while the meeting’s notes already run', async () => {
+    vi.useFakeTimers()
+    try {
+      const notReadyOllama = {
+        waitUntilReady: vi.fn().mockResolvedValue(undefined),
+        isReadyForGeneration: vi.fn().mockResolvedValue(false)
+      }
+      service = new SegmentationService(provider, notReadyOllama, '/mock/home/AutoDoc/recordings')
+      const enqueueSpy = vi.spyOn(service, 'enqueue')
+
+      expect(await (service as any).ensureOllamaReadyForGeneration('m-busy')).toBe(false)
+      ;(service as any).activeJobId = 'm-busy'
+      await vi.advanceTimersByTimeAsync(1_000)
+
+      expect(enqueueSpy).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('starts a fresh Ollama defer cycle on retry after defer budget is exhausted', async () => {

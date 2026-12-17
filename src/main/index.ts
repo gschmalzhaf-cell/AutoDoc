@@ -4,6 +4,8 @@ import {
   isSuccessfulStarMeeting
 } from './services/github-star-prompt'
 import { registerGithubStarIpc } from './ipc/github-star-ipc'
+import { registerWhatsNewIpc } from './ipc/whats-new-ipc'
+import { WhatsNewService } from './services/whats-new'
 import { hasMeetingExportNotes } from './services/meeting-export'
 import { loadMeetingExportSnapshot } from './services/meeting-export-sources'
 import {
@@ -36,11 +38,13 @@ import {
 import { is } from '@electron-toolkit/utils'
 import { CalendarManager } from './services/calendar-manager'
 import { registerCalendarIpc } from './ipc/calendar-ipc'
+import { registerPermissionSettingsIpc } from './ipc/permission-settings-ipc'
 import { RecordingService } from './services/recording'
 import { SafeQuitCoordinator } from './services/safe-quit'
 import { createSentryEventCap } from './services/sentry-event-cap'
 import { reportOllamaSetupFailure } from './services/ollama-setup-report'
 import { registerRecordingIpc } from './ipc/recording-ipc'
+import { registerDetectionMeetingIpc } from './ipc/detection-ipc'
 import { WhisperManager } from './services/whisper-manager'
 import { selectWindowsProcessingProfile } from './services/windows-processing-profile'
 import { getRuntimeAnalyticsHardware } from './services/analytics-hardware'
@@ -87,7 +91,7 @@ import {
 import { windowBackgroundForAppearance } from './services/appearance-runtime'
 import { tMain, setMainUiLanguage } from './services/ui-locale'
 import { refreshApplicationMenu } from './services/application-menu'
-import { registerPrefsIpc } from './ipc/prefs-ipc'
+import { getMeetingLanguageBlockReason, registerPrefsIpc } from './ipc/prefs-ipc'
 import {
   bindMeetingLanguagePreferenceStore,
   bindWindowsNotesModelSource,
@@ -194,10 +198,18 @@ import { notifyNotesReady } from './services/notes-ready-notifier'
 import { readMetadata } from './services/calendar-matcher'
 import { getScopedTestUserDataDir, isScopedTestRuntime } from './services/test-runtime'
 import {
+  hideNotificationWindow,
   onNotificationActivationSuppressionChange,
   shouldSuppressNotificationActivation,
   showNotificationWindow
 } from './notification-window'
+import {
+  beginAppShutdown as beginShutdownAndPauseDetection,
+  isShuttingDown,
+  markQuitAllowed,
+  resumeAfterAbandonedShutdown,
+  windowAllClosedAction
+} from './services/shutdown-state'
 import { DEFAULT_OLLAMA_MODEL, LOW_SPEC_MAC_OLLAMA_MODEL } from '../shared/constants'
 import { isOfficialAutoDocBuild } from './services/distribution-config'
 
@@ -339,17 +351,26 @@ let refreshAskAiPassageIndex: (
 ) => void = () => {}
 let isQuitting = false
 let prepareRecordingQuit: () => Promise<void> = async () => {}
+// Stops Ollama once the quit can no longer be abandoned; set once the managers exist.
+let stopServicesForQuit: () => Promise<void> = async () => {}
+// Restarts managed Ollama if an abandoned quit already stopped it; set once the managers exist.
+let restartOllamaIfStoppedForQuit: () => void = () => {}
 let getUpdateInstallBlockReason: () => string | undefined = () =>
   "Gideon's Notizen is starting. Try again shortly."
 let prepareIdleUpdateInstall: () => void = () => {}
 let cancelIdleUpdateInstall: () => void = () => {}
+// Pauses detection, hides banners and blocks new windows; set once detection exists.
+let beginAppShutdown: () => void = () => {}
 const safeQuit = new SafeQuitCoordinator({
   prepare: () => prepareRecordingQuit(),
+  beforeQuitAllowed: () => stopServicesForQuit(),
   onQuitAllowed: () => shutdownAskAiConversationHolds(),
   quit: () => app.quit(),
   onError: (error) => {
     isQuitting = false
+    // Also ends the shutdown state, so detection, banners and the main window work again.
     cancelIdleUpdateInstall()
+    restartOllamaIfStoppedForQuit()
     logAutodocFailure({
       area: 'recording',
       message: 'Could not finish recording before quit',
@@ -359,12 +380,17 @@ const safeQuit = new SafeQuitCoordinator({
   },
   onQuitStalled: () => {
     logAutodocFailure({ area: 'app', message: 'AutoDoc did not exit after quitting; forcing exit' })
-    void flushAutodocLogWrites()
-      .then(() => closeSentry(2_000))
-      .catch(() => {})
-      .finally(() => app.exit(0))
+    forceExit()
   }
 })
+
+/** Flush the log and Sentry, then leave without waiting for Electron's own shutdown. */
+function forceExit(): void {
+  void flushAutodocLogWrites()
+    .then(() => closeSentry(2_000))
+    .catch(() => {})
+    .finally(() => app.exit(0))
+}
 let mainSentry: MainSentryRuntimeModule | null = null
 const sentryEventCap = createSentryEventCap()
 let mainSentryEnabled = false
@@ -555,6 +581,8 @@ try {
 initializeMainSentry()
 
 function createWindow(): void {
+  // A window created while Electron is closing windows is never closed and abandons the quit.
+  if (isShuttingDown()) return
   recordMainDiagnosticAction({ category: 'app', action: 'main_window_created' })
   const windowIcon = is.dev
     ? join(
@@ -789,6 +817,7 @@ app.whenReady().then(async () => {
         cancelIdleUpdateInstall()
         isQuitting = false
         safeQuit.cancelPreparedQuit()
+        restartOllamaIfStoppedForQuit()
       },
       prepareForInstall: () => {
         prepareIdleUpdateInstall()
@@ -913,28 +942,11 @@ app.whenReady().then(async () => {
     return true
   })
 
-  ipcMain.handle('permissions:open-settings', (_event, panel: 'screen' | 'microphone') => {
-    if (isE2E) {
-      logPermissionEvent('permissions_open_settings_e2e_skipped', { panel })
-      return
-    }
-
-    if (process.platform === 'darwin') {
-      const url =
-        panel === 'screen'
-          ? 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture'
-          : 'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone'
-      logPermissionEvent('permissions_open_settings_requested', { panel, url })
-      if (panel === 'screen') {
-        shell.openExternal(url)
-      } else {
-        shell.openExternal(url)
-      }
-    } else if (process.platform === 'win32' && panel === 'microphone') {
-      const url = 'ms-settings:privacy-microphone'
-      logPermissionEvent('permissions_open_settings_requested', { panel, url })
-      shell.openExternal(url)
-    }
+  registerPermissionSettingsIpc({
+    isE2E,
+    isTrustedSender: (sender) => getMainWindow()?.webContents === sender,
+    openExternal: (url) => shell.openExternal(url),
+    log: logPermissionEvent
   })
 
   const calendarManager = new CalendarManager()
@@ -1204,6 +1216,8 @@ app.whenReady().then(async () => {
     err: unknown,
     failedStep?: OllamaSetupStatus['failedStep']
   ): void => {
+    // A start cancelled by stop() or quit is not a failure; leave the setup state alone.
+    if (isOllamaStartCancelledError(err)) return
     ollamaSetupState.phase = 'error'
     ollamaSetupState.percent = 0
     ollamaSetupState.error = err instanceof Error ? err.message : String(err)
@@ -1285,6 +1299,28 @@ app.whenReady().then(async () => {
     options: { force?: boolean; userInitiated?: boolean } = {}
   ): void => {
     void startOllama(options).catch(() => {})
+  }
+
+  // The quit was abandoned: bring back what the quit-time cleanup took down, and resume notes
+  // jobs it left pending.
+  restartOllamaIfStoppedForQuit = () => {
+    if (!managedOllamaManager.hasStoppedForQuit()) {
+      recoverPendingWork()
+      return
+    }
+    logAutodocEvent({ area: 'ollama', message: 'quit abandoned; restarting ollama' })
+    // Let the stop settle first, and drop the cancelled start it left behind (macOS startOllama
+    // would return that rejected promise and ignore force), then start fresh.
+    void managedOllamaManager.stopForQuit().then(async () => {
+      await ollamaRecoveryPromise?.catch(() => {})
+      // Another quit began while the stop settled; do not bring Ollama back.
+      if (isQuitting) return
+      // Recover pending work after the start settles, so the notes jobs it enqueues find a
+      // started (or failed) Ollama rather than a stopped one.
+      void startOllama({ force: true })
+        .catch(() => {})
+        .finally(() => recoverPendingWork())
+    })
   }
 
   const broadcastSegmentationDiagnostic = (payload: SegmentationDiagnosticPayload): void => {
@@ -1760,6 +1796,7 @@ app.whenReady().then(async () => {
     if (getMainWindow()?.webContents !== _event.sender) return
     detectionService.showAutoRecordStartedNotice(requestId)
   })
+  registerDetectionMeetingIpc(detectionService, () => getMainWindow()?.webContents)
 
   const whisperEngineSetupState: WhisperSetupStatus = { phase: 'checking', percent: 0 }
   const isSpeakerDiarizationSetupEnabled = (): boolean =>
@@ -2067,13 +2104,15 @@ app.whenReady().then(async () => {
   const {
     recoverInterruptedRecordings: recoverInterruptedRecordingsImpl,
     hasPostProcessingWork,
-    clearDiskFullHold
+    clearDiskFullHold,
+    isRecordingBusy
   } = registerRecordingIpc(
     recordingService,
     transcriptionService,
     whisperManager,
     calendarManager,
-    () => resolveRecordingMeetingLanguage(prefsStore.getMeetingLanguage())
+    () => resolveRecordingMeetingLanguage(prefsStore.getMeetingLanguage()),
+    () => cachedEvents
   )
   recoverInterruptedRecordings = recoverInterruptedRecordingsImpl
   getUpdateInstallBlockReason = () => {
@@ -2092,8 +2131,19 @@ app.whenReady().then(async () => {
     if (isQuitting) return "Gideon's Notizen is saving your recording."
     return undefined
   }
-  prepareIdleUpdateInstall = () => recordingService.setShutdownPending(true)
-  cancelIdleUpdateInstall = () => recordingService.setShutdownPending(false)
+  beginAppShutdown = () =>
+    beginShutdownAndPauseDetection({
+      detection: detectionService,
+      hideBanner: hideNotificationWindow
+    })
+  prepareIdleUpdateInstall = () => {
+    recordingService.setShutdownPending(true)
+    beginAppShutdown()
+  }
+  cancelIdleUpdateInstall = () => {
+    recordingService.setShutdownPending(false)
+    resumeAfterAbandonedShutdown()
+  }
   whisperManager.on('setup-status', (status) => {
     if (status.phase === 'ready' && !isQuitting) recoverPendingWork()
   })
@@ -2155,6 +2205,8 @@ app.whenReady().then(async () => {
   prepareRecordingQuit = async () => {
     isQuitting = true
     recordingService.setShutdownPending(true)
+    beginAppShutdown()
+    const startedAt = Date.now()
     try {
       if (recordingService.hasActiveCapture() || hasPostProcessingWork())
         await flushRecordingForQuit()
@@ -2164,10 +2216,30 @@ app.whenReady().then(async () => {
         if (Date.now() >= deadline) throw new Error('Recording finalization has not finished')
         await new Promise((resolve) => setTimeout(resolve, 100))
       }
+      logAutodocEvent({
+        area: 'app',
+        message: 'quit: prepare done',
+        context: { elapsedMs: Date.now() - startedAt }
+      })
     } catch (error) {
       recordingService.setShutdownPending(false)
+      // The quit's onError handler restores detection and the shutdown state.
       throw error
     }
+  }
+
+  // Runs only once prepare has succeeded and the quit is going ahead (a prepare that timed out
+  // must not stop Ollama in a live app). Off the main thread and capped, so before-quit never
+  // blocks on lsof/ps/netstat.
+  stopServicesForQuit = async () => {
+    const startedAt = Date.now()
+    ollamaPostWakeScheduler?.cancel()
+    await ollamaManager?.stopForQuit()
+    logAutodocEvent({
+      area: 'app',
+      message: 'quit: ollama stopped',
+      context: { elapsedMs: Date.now() - startedAt }
+    })
   }
 
   const isPromptBusy = (): boolean => {
@@ -2270,6 +2342,13 @@ app.whenReady().then(async () => {
   })
 
   registerGithubStarIpc(githubStarPromptService, isTrustedMainWindowSender)
+  registerWhatsNewIpc(
+    new WhatsNewService(prefsStore, {
+      getPlatform: () => (isE2E ? getE2EPlatform() : process.platform)
+    }),
+    isTrustedMainWindowSender
+  )
+
   registerFeedbackPromptIpc(feedbackPromptService, {
     isTrustedSender: isTrustedMainWindowSender,
     observeForeground: () => feedbackSessionTracker.observeActive()
@@ -2349,12 +2428,20 @@ app.whenReady().then(async () => {
     })
   }
 
-  registerTranscriptionIpc(transcriptionService, (meetingId) => {
-    // A manual retry means the user freed space (or wants another attempt), so lift the
-    // disk-full hold that stops automatic recovery from re-running this meeting's post-processing.
-    clearDiskFullHold(meetingId)
-    markReprocessNotificationPending(meetingId)
-  })
+  registerTranscriptionIpc(
+    transcriptionService,
+    (meetingId) => {
+      // A manual retry means the user freed space (or wants another attempt), so lift the
+      // disk-full hold that stops automatic recovery from re-running this meeting's post-processing.
+      clearDiskFullHold(meetingId)
+      markReprocessNotificationPending(meetingId)
+    },
+    {
+      isRecordingBusy,
+      // Same refusals as the global preference in Settings.
+      getMeetingLanguageBlockReason: (language) => getMeetingLanguageBlockReason(language)
+    }
+  )
   registerLlmIpc(
     segmentationService,
     managedOllamaManager,
@@ -2440,9 +2527,9 @@ app.whenReady().then(async () => {
       }
       return { phase: 'checking', percent: 0 }
     },
-    async (language = prefsStore.getMeetingLanguage()) => {
+    async (language = prefsStore.getMeetingLanguage(), options) => {
       const results = await Promise.allSettled([
-        whisperManager.prepareMeetingLanguage(language),
+        whisperManager.prepareMeetingLanguage(language, options),
         startDiarizationSetup()
       ])
       const failure = results.find((result) => result.status === 'rejected')
@@ -2497,16 +2584,6 @@ app.whenReady().then(async () => {
   app.on('will-quit', shutdownAskAiConversationHolds)
   registerSpeakersIpc(recordingService.getRecordingsBaseDir())
 
-  const restoredAccounts = await calendarManager.initialize()
-  updateCalendarSentryContext({
-    connected: restoredAccounts.length > 0,
-    providerCount: new Set(restoredAccounts.map((account) => account.provider)).size,
-    accountCount: restoredAccounts.length
-  })
-  if (restoredAccounts.length > 0) {
-    calendarManager.startSync(publishCalendarEvents)
-  }
-
   cleanupTempFiles().catch(() => {})
   if (!__AUTODOC_QA_BUILD__ && !isScopedTestRuntime()) {
     try {
@@ -2530,6 +2607,18 @@ app.whenReady().then(async () => {
       error: err
     })
     console.error('Encryption key initialization failed:', err)
+  }
+
+  // After the encryption key is ready: the saved Local Outlook events are encrypted with it,
+  // and reading them earlier could create a new key where the old one was lost.
+  const restoredAccounts = await calendarManager.initialize()
+  updateCalendarSentryContext({
+    connected: restoredAccounts.length > 0,
+    providerCount: new Set(restoredAccounts.map((account) => account.provider)).size,
+    accountCount: restoredAccounts.length
+  })
+  if (restoredAccounts.length > 0) {
+    calendarManager.startSync(publishCalendarEvents)
   }
 
   try {
@@ -2604,6 +2693,8 @@ app.whenReady().then(async () => {
   // System tray — show upcoming meetings, open app, quit
   if (!isE2E) {
     const showWindow = () => {
+      // An existing window may still be shown during a long quit; createWindow() refuses to
+      // make a new one while shutting down.
       if (!focusMainWindow()) {
         createWindow()
       }
@@ -2679,10 +2770,25 @@ app.whenReady().then(async () => {
 app.on('before-quit', (event) => {
   if (!safeQuit.beforeQuit(event)) return
   isQuitting = true
-  ollamaPostWakeScheduler?.cancel()
-  ollamaManager?.stop()
-  shutdownTranscriptionWorker?.()
-  stopRecordingMediaHttpServer()
+  markQuitAllowed()
+  const cleanupStartedAt = Date.now()
+  try {
+    ollamaPostWakeScheduler?.cancel()
+    // Already done during prepare for a normal quit (this returns the same promise). Quits that
+    // skip prepare, such as an update install, start it here. It never blocks this handler.
+    void ollamaManager?.stopForQuit()
+    shutdownTranscriptionWorker?.()
+    stopRecordingMediaHttpServer()
+  } finally {
+    logAutodocEvent({
+      area: 'app',
+      message: 'quit: cleanup done',
+      context: { elapsedMs: Date.now() - cleanupStartedAt }
+    })
+    // Armed last: the synchronous cleanup above can take seconds and is not a stalled quit, but
+    // it must be armed even if a cleanup step throws.
+    safeQuit.startStallTimer()
+  }
 })
 ;(app as unknown as { on(event: 'before-quit-for-update', listener: () => void): void }).on(
   'before-quit-for-update',
@@ -2693,11 +2799,13 @@ app.on('before-quit', (event) => {
 )
 
 app.on('window-all-closed', () => {
-  if (!isE2E && !isRealSetupTest) {
-    // Don't quit — the tray keeps the app alive
-    return
-  }
-  app.quit()
+  const action = windowAllClosedAction({ trayKeepsAlive: !isE2E && !isRealSetupTest })
+  // Don't quit while the tray keeps the app alive.
+  if (action === 'keep-alive') return
+  // A quit that was already allowed through must not leave the process idling until the stall
+  // timer fires.
+  if (action === 'exit') forceExit()
+  else app.quit()
 })
 
 process.on('uncaughtException', (error) => {

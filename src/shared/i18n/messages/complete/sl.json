@@ -503,5 +503,19 @@
   "settings.reportGenerating": "Ustvarjanje…",
   "settings.reportCopied": "Poročilo je bilo kopirano v odložišče.",
   "settings.reportSaved": "Poročilo je bilo shranjeno v podmapo Gideon's Notizen v mapi prenosov.",
-  "settings.reportFailed": "Poročila ni bilo mogoče ustvariti."
+  "settings.reportFailed": "Poročila ni bilo mogoče ustvariti.",
+  "meeting.reprocessNotesLanguageHint": "Najprej znova obdelajte prepis, da ta sestanek preklopite na {language}.",
+  "meeting.reprocessLanguageFailed": "Ponovna obdelava v jeziku {language} ni uspela. Jezik tega sestanka je še vedno {current}.",
+  "recording.whichMeetingTitle": "Kateri sestanek je to?",
+  "recording.whichMeetingBody": "Izberite enega za zagon zapiskov AI.",
+  "recording.noneOfTheseMeetings": "Nobeden od teh",
+  "recording.meetingChoicesLabel": "Sestanki v teku",
+  "upcoming.localOutlookNotReady": "Outlook (klasični) je odprt, vendar še ni pripravljen. Enkrat kliknite v okno Outlook in poskusite znova.",
+  "settings.macosCalendarAccount": "Koledar macOS (lokalni)",
+  "settings.syncReconnectRequiredMacos": "Dostop do koledarjev je izklopljen. Dovolite Gideon's Notizen dostop v razdelku Sistemske nastavitve › Zasebnost in varnost › Koledarji, nato se sinhronizacija nadaljuje.",
+  "settings.openPrivacySettings": "Odpri nastavitve zasebnosti",
+  "upcoming.connectMacosCalendar": "Poveži Koledar macOS (lokalni)",
+  "upcoming.macosCalendar": "Koledar macOS (lokalni)",
+  "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen potrebuje dostop do vaših koledarjev. Dovolite ga v sistemskih nastavitvah in poskusite znova.",
+  "upcoming.macosCalendarNotAnswered": "Zahteva za dostop do koledarjev je ostala brez odgovora. Poskusite se znova povezati."
 }

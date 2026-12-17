@@ -503,5 +503,19 @@
   "settings.reportGenerating": "正在创建…",
   "settings.reportCopied": "报告已复制到剪贴板。",
   "settings.reportSaved": "报告已保存到下载文件夹的 Gideon's Notizen 子文件夹中。",
-  "settings.reportFailed": "无法创建报告。"
+  "settings.reportFailed": "无法创建报告。",
+  "meeting.reprocessNotesLanguageHint": "请先重新处理转录稿，以将此会议切换为{language}。",
+  "meeting.reprocessLanguageFailed": "以{language}重新处理失败。此会议的语言仍为 {current}。",
+  "recording.whichMeetingTitle": "这是哪场会议？",
+  "recording.whichMeetingBody": "选择一场以开始 AI 笔记。",
+  "recording.noneOfTheseMeetings": "以上都不是",
+  "recording.meetingChoicesLabel": "进行中的会议",
+  "upcoming.localOutlookNotReady": "Outlook (classic) 已打开，但尚未就绪。请单击一次 Outlook 窗口，然后重试。",
+  "settings.macosCalendarAccount": "macOS 日历（本地）",
+  "settings.syncReconnectRequiredMacos": "日历访问已关闭。请在系统设置 › 隐私与安全性 › 日历中允许 Gideon's Notizen，同步将随即恢复。",
+  "settings.openPrivacySettings": "打开隐私设置",
+  "upcoming.connectMacosCalendar": "连接 macOS 日历（本地）",
+  "upcoming.macosCalendar": "macOS 日历（本地）",
+  "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen 需要访问你的日历。请在系统设置中允许，然后重试。",
+  "upcoming.macosCalendarNotAnswered": "日历访问请求未得到回应。请重新尝试连接。"
 }

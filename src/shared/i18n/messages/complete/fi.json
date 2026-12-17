@@ -503,5 +503,19 @@
   "settings.reportGenerating": "Luodaan…",
   "settings.reportCopied": "Raportti kopioitiin leikepöydälle.",
   "settings.reportSaved": "Raportti tallennettiin latauskansion Gideon's Notizen-alikansioon.",
-  "settings.reportFailed": "Raporttia ei voitu luoda."
+  "settings.reportFailed": "Raporttia ei voitu luoda.",
+  "meeting.reprocessNotesLanguageHint": "Käsittele ensin litterointi uudelleen vaihtaaksesi tämän kokouksen kieleksi {language}.",
+  "meeting.reprocessLanguageFailed": "Uudelleenkäsittely kielellä {language} epäonnistui. Tämän kokouksen kieli on edelleen {current}.",
+  "recording.whichMeetingTitle": "Mikä kokous tämä on?",
+  "recording.whichMeetingBody": "Valitse yksi, niin AI-muistiinpanot käynnistyvät.",
+  "recording.noneOfTheseMeetings": "Ei mikään näistä",
+  "recording.meetingChoicesLabel": "Käynnissä olevat kokoukset",
+  "upcoming.localOutlookNotReady": "Outlook (perinteinen) on auki, mutta ei vielä valmis. Napsauta kerran Outlook-ikkunaa ja yritä sitten uudelleen.",
+  "settings.macosCalendarAccount": "macOS-kalenteri (paikallinen)",
+  "settings.syncReconnectRequiredMacos": "Kalenterien käyttö on pois päältä. Salli Gideon's Notizen -sovelluksen pääsy kohdassa Järjestelmäasetukset › Yksityisyys ja suojaus › Kalenterit, niin synkronointi jatkuu.",
+  "settings.openPrivacySettings": "Avaa yksityisyysasetukset",
+  "upcoming.connectMacosCalendar": "Yhdistä macOS-kalenteri (paikallinen)",
+  "upcoming.macosCalendar": "macOS-kalenteri (paikallinen)",
+  "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen tarvitsee pääsyn kalentereihisi. Salli pääsy Järjestelmäasetuksissa ja yritä uudelleen.",
+  "upcoming.macosCalendarNotAnswered": "Kalenterien käyttöpyyntöön ei vastattu. Yritä yhdistää uudelleen."
 }

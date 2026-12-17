@@ -8,7 +8,6 @@ export function AskAiIndexNotice(): ReactElement {
   const { t } = useI18n()
   const [status, setStatus] = useState(idle)
   const [visible, setVisible] = useState(false)
-  const [announcement, setAnnouncement] = useState('')
   const candidate =
     status.significant && (status.state === 'preparing' || status.state === 'paused')
   const shown = candidate && visible
@@ -34,11 +33,13 @@ export function AskAiIndexNotice(): ReactElement {
 
   useEffect(() => {
     if (!candidate) {
-      setVisible(false)
       return
     }
     const timer = window.setTimeout(() => setVisible(true), 2000)
-    return () => window.clearTimeout(timer)
+    return () => {
+      window.clearTimeout(timer)
+      setVisible(false)
+    }
   }, [candidate])
 
   // At zero there is nothing to report yet: starting copy, the bar at its minimum, no number.
@@ -47,17 +48,13 @@ export function AskAiIndexNotice(): ReactElement {
   const title = t(paused ? 'askAi.indexingPausedTitle' : 'askAi.indexingTitle')
   // Only state changes update the live region. The visible progress bar separately
   // exposes the current percentage to assistive technology.
-  useEffect(() => {
-    setAnnouncement(
-      shown
-        ? t(
-            status.state === 'paused'
-              ? 'askAi.indexingPausedAnnouncement'
-              : 'askAi.indexingPreparingAnnouncement'
-          )
-        : ''
-    )
-  }, [shown, status.state, t])
+  const announcement = shown
+    ? t(
+        status.state === 'paused'
+          ? 'askAi.indexingPausedAnnouncement'
+          : 'askAi.indexingPreparingAnnouncement'
+      )
+    : ''
 
   return (
     <div>

@@ -503,5 +503,19 @@
   "settings.reportGenerating": "Skapar…",
   "settings.reportCopied": "Rapporten kopierades till urklippet.",
   "settings.reportSaved": "Rapporten sparades i undermappen Gideon's Notizen i din nedladdningsmapp.",
-  "settings.reportFailed": "Rapporten kunde inte skapas."
+  "settings.reportFailed": "Rapporten kunde inte skapas.",
+  "meeting.reprocessNotesLanguageHint": "Bearbeta först om transkriptionen för att byta det här mötet till {language}.",
+  "meeting.reprocessLanguageFailed": "Ombearbetning på {language} misslyckades. Det här mötets språk är fortfarande {current}.",
+  "recording.whichMeetingTitle": "Vilket möte är det här?",
+  "recording.whichMeetingBody": "Välj ett för att starta AI-anteckningar.",
+  "recording.noneOfTheseMeetings": "Inget av dessa",
+  "recording.meetingChoicesLabel": "Pågående möten",
+  "upcoming.localOutlookNotReady": "Outlook (klassisk) är öppet men inte redo. Klicka en gång i Outlook-fönstret och försök sedan igen.",
+  "settings.macosCalendarAccount": "macOS Kalender (lokal)",
+  "settings.syncReconnectRequiredMacos": "Åtkomsten till kalendrar är avstängd. Tillåt Gideon's Notizen i Systeminställningar › Integritet och säkerhet › Kalendrar så återupptas synkroniseringen.",
+  "settings.openPrivacySettings": "Öppna integritetsinställningar",
+  "upcoming.connectMacosCalendar": "Anslut macOS Kalender (lokal)",
+  "upcoming.macosCalendar": "macOS Kalender (lokal)",
+  "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen behöver åtkomst till dina kalendrar. Tillåt det i Systeminställningar och försök igen.",
+  "upcoming.macosCalendarNotAnswered": "Begäran om kalenderåtkomst besvarades inte. Försök ansluta igen."
 }

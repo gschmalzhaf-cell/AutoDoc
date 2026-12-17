@@ -1,5 +1,6 @@
 import { useChatStore } from '../stores/chat'
 import { useToastStore } from '../stores/toast'
+import { useRecordingStore } from '../stores/recording'
 import { render, screen, act, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -218,6 +219,517 @@ describe('memory failure guidance', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Transcript', exact: true }))
     expect(screen.getByText('Intro')).toBeInTheDocument()
   })
+  describe('reprocessing in another language', () => {
+    const picker = () => screen.getByRole('button', { name: /meeting language/i })
+    const reprocessButtons = () => screen.getAllByRole('button', { name: 'Reprocess', exact: true })
+    const reprocessTranscript = () => reprocessButtons()[0]
+    const reprocessNotes = () => reprocessButtons()[1]
+
+    function installLanguageApi(options?: {
+      prepare?: (language: string) => unknown
+      retry?: (meetingId: string, retryOptions?: { meetingLanguage?: string }) => unknown
+    }) {
+      const api = window.electronAPI as unknown as MockElectronAPI
+      api.setHandler('transcription:get-status', 'complete')
+      api.setHandler('whisper:prepare-meeting-language', options?.prepare ?? (() => undefined))
+      api.setHandler('transcription:retry', options?.retry ?? (() => undefined))
+      return api
+    }
+
+    async function openSettingsTab() {
+      await userEvent.click(screen.getByRole('button', { name: 'Settings', exact: true }))
+    }
+
+    async function pickGerman() {
+      await userEvent.click(picker())
+      await userEvent.click(screen.getByRole('option', { name: /German/ }))
+    }
+
+    it.each([
+      ['recording this meeting', 'test-123', true],
+      ['recording another meeting', 'other-456', false]
+    ])(
+      'is %s: locks the picker and both Reprocess buttons only for this meeting',
+      async (_label, recordingId, locked) => {
+        installLanguageApi()
+        useRecordingStore.getState().setRecordingState({
+          isRecording: true,
+          meetingId: recordingId,
+          startedAt: Date.now(),
+          sourceId: 'window:1',
+          sourceName: 'Zoom Meeting',
+          recordingIntent: null,
+          trackedMeetingSourceId: null,
+          trackedMeetingSourceName: null,
+          trackedMeetingProviderId: null
+        })
+        await renderMeetingDetail()
+        await openSettingsTab()
+        await vi.waitFor(() => expect(reprocessButtons()).toHaveLength(2))
+        if (locked) {
+          expect(picker()).toBeDisabled()
+          expect(reprocessTranscript()).toBeDisabled()
+          expect(reprocessNotes()).toBeDisabled()
+        } else {
+          await vi.waitFor(() => expect(picker()).toBeEnabled())
+          expect(reprocessTranscript()).toBeEnabled()
+          expect(reprocessNotes()).toBeEnabled()
+        }
+      }
+    )
+
+    it('prepares the picked language, reprocesses in it, and shows it once the transcript succeeds', async () => {
+      const api = installLanguageApi()
+      await renderMeetingDetail()
+      await openSettingsTab()
+      await pickGerman()
+      await vi.waitFor(() =>
+        expect(api.invoke).toHaveBeenCalledWith('whisper:prepare-meeting-language', 'de')
+      )
+      await vi.waitFor(() => expect(picker()).toBeEnabled())
+      expect(picker()).toHaveTextContent('German')
+      // Nothing is saved yet, and notes alone would still come out in English.
+      expect(api.invoke).not.toHaveBeenCalledWith(
+        'transcription:retry',
+        expect.anything(),
+        expect.anything()
+      )
+      expect(reprocessNotes()).toBeDisabled()
+      expect(
+        screen.getByText('Reprocess the transcript first to switch this meeting to German.')
+      ).toBeInTheDocument()
+
+      await userEvent.click(reprocessTranscript())
+      await vi.waitFor(() =>
+        expect(api.invoke).toHaveBeenCalledWith('transcription:retry', 'test-123', {
+          meetingLanguage: 'de'
+        })
+      )
+      api.setHandler('recording:get-detail', {
+        title: 'Test Meeting',
+        sourceName: 'Zoom',
+        date: Date.now(),
+        durationSeconds: 300,
+        meetingLanguage: 'de'
+      })
+      await act(async () => {
+        api.emit('transcription:status-changed', { meetingId: 'test-123', status: 'complete' })
+      })
+      expect(picker()).toHaveTextContent('German')
+      await vi.waitFor(() => expect(reprocessNotes()).toBeEnabled())
+      expect(
+        screen.getByText('Regenerate AI notes from the existing transcript')
+      ).toBeInTheDocument()
+    })
+
+    it('explains an offline download when the language is picked and keeps the recording language', async () => {
+      const api = installLanguageApi({
+        prepare: () =>
+          Promise.reject(
+            new Error(
+              "Error invoking remote method 'whisper:prepare-meeting-language': TypeError: fetch failed"
+            )
+          )
+      })
+      await renderMeetingDetail()
+      await openSettingsTab()
+      await pickGerman()
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'You’re offline. Connect to the internet to download the German speech model. Your meeting language is still English.'
+      )
+      expect(picker()).toHaveTextContent('English')
+      expect(reprocessNotes()).toBeEnabled()
+
+      await userEvent.click(reprocessTranscript())
+      expect(api.invoke).toHaveBeenCalledWith('transcription:retry', 'test-123')
+      expect(api.invoke).not.toHaveBeenCalledWith(
+        'transcription:retry',
+        'test-123',
+        expect.objectContaining({ meetingLanguage: 'de' })
+      )
+    })
+
+    it('shows the recording kept its language when the reprocess in the new one fails', async () => {
+      const api = installLanguageApi()
+      await renderMeetingDetail()
+      await openSettingsTab()
+      await pickGerman()
+      await vi.waitFor(() => expect(picker()).toBeEnabled())
+      await userEvent.click(reprocessTranscript())
+      await vi.waitFor(() =>
+        expect(api.invoke).toHaveBeenCalledWith('transcription:retry', 'test-123', {
+          meetingLanguage: 'de'
+        })
+      )
+
+      await act(async () => {
+        api.emit('transcription:status-changed', { meetingId: 'test-123', status: 'failed' })
+      })
+      expect(picker()).toHaveTextContent('English')
+      expect(
+        screen.getByText("Reprocessing in German failed. This meeting's language is still English.")
+      ).toBeInTheDocument()
+      expect(reprocessNotes()).toBeDisabled()
+    })
+
+    it('holds every notes retry while a picked language is unapplied', async () => {
+      const api = installLanguageApi()
+      api.setHandler('segmentation:get-status', 'failed')
+      await renderMeetingDetail()
+      await openSettingsTab()
+      await pickGerman()
+      await vi.waitFor(() => expect(picker()).toBeEnabled())
+
+      await userEvent.click(screen.getByRole('button', { name: 'Notes', exact: true }))
+      const tryAgain = screen.getByRole('button', { name: 'Try again', exact: true })
+      expect(tryAgain).toBeDisabled()
+      expect(
+        screen.getByText('Reprocess the transcript first to switch this meeting to German.')
+      ).toBeInTheDocument()
+      await userEvent.click(tryAgain)
+      await userEvent.click(screen.getByText('Notes failed — Retry'))
+      expect(api.invoke).not.toHaveBeenCalledWith('segmentation:retry', 'test-123')
+    })
+
+    it.each([
+      [
+        'memory',
+        {
+          'segmentation:get-error-code': 'ollama-insufficient-memory',
+          'segmentation:get-memory-failure': {
+            available: { value: 1.2, unit: 'GiB' },
+            minimum: { value: 3.4, unit: 'GiB' }
+          }
+        }
+      ],
+      ['disk-full', { 'segmentation:get-error-code': 'disk-full' }]
+    ])('explains the held notes retry inside the %s callout', async (_kind, handlers) => {
+      const api = installLanguageApi()
+      api.setHandler('segmentation:get-status', 'failed')
+      for (const [channel, value] of Object.entries(handlers)) api.setHandler(channel, value)
+      await renderMeetingDetail()
+      await openSettingsTab()
+      await pickGerman()
+      await vi.waitFor(() => expect(picker()).toBeEnabled())
+
+      await userEvent.click(screen.getByRole('button', { name: 'Notes', exact: true }))
+      const retryNotes = screen.getByRole('button', { name: 'Retry notes', exact: true })
+      expect(retryNotes).toBeDisabled()
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Reprocess the transcript first to switch this meeting to German.'
+      )
+      await userEvent.click(retryNotes)
+      expect(api.invoke).not.toHaveBeenCalledWith('segmentation:retry', 'test-123')
+    })
+
+    it('keeps a failure that arrives before the retry reply', async () => {
+      const api = installLanguageApi({
+        retry: () => {
+          // Main reports the outcome before the request itself resolves.
+          api.emit('transcription:status-changed', { meetingId: 'test-123', status: 'failed' })
+        }
+      })
+      await renderMeetingDetail()
+      await openSettingsTab()
+      await pickGerman()
+      await vi.waitFor(() => expect(picker()).toBeEnabled())
+
+      await userEvent.click(reprocessTranscript())
+      await vi.waitFor(() =>
+        expect(
+          screen.getByText(
+            "Reprocessing in German failed. This meeting's language is still English."
+          )
+        ).toBeInTheDocument()
+      )
+      expect(picker()).toHaveTextContent('English')
+      // The late reply must not turn the failed view back into a queued one.
+      expect(reprocessButtons()).toHaveLength(2)
+    })
+
+    it('does not let an older detail reply undo the language the transcript adopted', async () => {
+      const api = installLanguageApi()
+      await renderMeetingDetail()
+      await openSettingsTab()
+      await pickGerman()
+      await vi.waitFor(() => expect(picker()).toBeEnabled())
+      await userEvent.click(reprocessTranscript())
+      await vi.waitFor(() =>
+        expect(api.invoke).toHaveBeenCalledWith('transcription:retry', 'test-123', {
+          meetingLanguage: 'de'
+        })
+      )
+      const baseDetail = {
+        title: 'Test Meeting',
+        sourceName: 'Zoom',
+        date: 1,
+        durationSeconds: 300
+      }
+      let answerStaleDetail!: () => void
+      api.setHandler(
+        'recording:get-detail',
+        () =>
+          new Promise((resolve) => {
+            answerStaleDetail = () => resolve(baseDetail)
+          })
+      )
+      // A refresh issued while the transcript was still being made...
+      act(() => api.emit('recording:entry-updated', { meetingId: 'test-123' }))
+      api.setHandler('recording:get-detail', { ...baseDetail, meetingLanguage: 'de' })
+      await act(async () => {
+        api.emit('transcription:status-changed', { meetingId: 'test-123', status: 'complete' })
+      })
+      expect(picker()).toHaveTextContent('German')
+      // ...answers only now, with the language from before the change.
+      await act(async () => answerStaleDetail())
+      expect(picker()).toHaveTextContent('German')
+    })
+
+    it('holds the picker until the opened meeting has its own detail', async () => {
+      const api = installLanguageApi()
+      const baseDetail = {
+        title: 'Test Meeting',
+        sourceName: 'Zoom',
+        date: 1,
+        durationSeconds: 300
+      }
+      api.setHandler('recording:get-detail', (meetingId: string) =>
+        meetingId === 'test-123' ? { ...baseDetail, meetingLanguage: 'de' } : baseDetail
+      )
+      await act(async () => {
+        render(
+          <MemoryRouter initialEntries={['/recordings/test-123']}>
+            <Link to="/recordings/test-456">Open next recording</Link>
+            <Routes>
+              <Route path="/recordings/:id" element={<MeetingDetail />} />
+            </Routes>
+          </MemoryRouter>
+        )
+      })
+      await openSettingsTab()
+      expect(picker()).toHaveTextContent('German')
+
+      let answerNextDetail!: () => void
+      api.setHandler(
+        'recording:get-detail',
+        () =>
+          new Promise((resolve) => {
+            answerNextDetail = () => resolve(baseDetail)
+          })
+      )
+      await userEvent.click(screen.getByRole('link', { name: 'Open next recording' }))
+      // The first meeting's German must not be offered as the next meeting's language.
+      expect(picker()).toBeDisabled()
+      await act(async () => answerNextDetail())
+      expect(picker()).toBeEnabled()
+      expect(picker()).toHaveTextContent('English')
+    })
+
+    it('keeps the pick and says the reprocess did not run when main refuses it', async () => {
+      installLanguageApi({
+        retry: (_meetingId, retryOptions) => {
+          if (retryOptions?.meetingLanguage) {
+            throw new Error(
+              'The meeting language cannot be changed while the recording is saved or processed.'
+            )
+          }
+        }
+      })
+      await renderMeetingDetail()
+      await openSettingsTab()
+      await pickGerman()
+      await vi.waitFor(() => expect(picker()).toBeEnabled())
+      await userEvent.click(reprocessTranscript())
+      expect(
+        await screen.findByText(
+          "Reprocessing in German failed. This meeting's language is still English."
+        )
+      ).toBeInTheDocument()
+      expect(screen.queryByText('Failed to save the meeting language.')).not.toBeInTheDocument()
+      expect(picker()).toHaveTextContent('German')
+      expect(reprocessTranscript()).toBeEnabled()
+    })
+
+    it('keeps a meeting locked while its language is prepared, even after switching meetings', async () => {
+      let finishPrepare!: () => void
+      const api = installLanguageApi({
+        prepare: () =>
+          new Promise<void>((resolve) => {
+            finishPrepare = resolve
+          })
+      })
+      await act(async () => {
+        render(
+          <MemoryRouter initialEntries={['/recordings/test-123']}>
+            <Link to="/recordings/test-456">Open next recording</Link>
+            <Link to="/recordings/test-123">Open first recording</Link>
+            <Routes>
+              <Route path="/recordings/:id" element={<MeetingDetail />} />
+            </Routes>
+          </MemoryRouter>
+        )
+      })
+      await openSettingsTab()
+      await pickGerman()
+      expect(picker()).toBeDisabled()
+      expect(reprocessTranscript()).toBeDisabled()
+
+      await userEvent.click(screen.getByRole('link', { name: 'Open next recording' }))
+      // The other meeting can still reprocess in its own language.
+      expect(picker()).toHaveTextContent('English')
+      expect(reprocessTranscript()).toBeEnabled()
+
+      await userEvent.click(screen.getByRole('link', { name: 'Open first recording' }))
+      expect(picker()).toBeDisabled()
+      expect(reprocessTranscript()).toBeDisabled()
+      expect(api.invoke).not.toHaveBeenCalledWith(
+        'transcription:retry',
+        expect.anything(),
+        expect.anything()
+      )
+
+      await act(async () => finishPrepare())
+      await vi.waitFor(() => expect(picker()).toBeEnabled())
+      expect(picker()).toHaveTextContent('German')
+      expect(reprocessTranscript()).toBeEnabled()
+    })
+  })
+
+  describe('reprocess language survives leaving the page', () => {
+    const picker = () => screen.getByRole('button', { name: /meeting language/i })
+    const reprocessButtons = () => screen.getAllByRole('button', { name: 'Reprocess', exact: true })
+    const baseDetail = {
+      title: 'Test Meeting',
+      sourceName: 'Zoom',
+      date: 1,
+      durationSeconds: 300
+    }
+
+    function renderApp(entry = '/recordings/test-123') {
+      return render(
+        <MemoryRouter initialEntries={[entry]}>
+          <Link to="/elsewhere">Leave</Link>
+          <Link to="/recordings/test-123">Back</Link>
+          <Routes>
+            <Route path="/recordings/:id" element={<MeetingDetail />} />
+            <Route path="/elsewhere" element={<div>Elsewhere</div>} />
+          </Routes>
+        </MemoryRouter>
+      )
+    }
+
+    async function pickGermanAndLeave(finishRef: { finish?: () => void }, retry?: () => void) {
+      const api = window.electronAPI as unknown as MockElectronAPI
+      api.setHandler('transcription:get-status', 'complete')
+      api.setHandler(
+        'whisper:prepare-meeting-language',
+        () =>
+          new Promise<void>((resolve) => {
+            finishRef.finish = resolve
+          })
+      )
+      api.setHandler('transcription:retry', retry ?? (() => undefined))
+      await act(async () => {
+        renderApp()
+      })
+      await userEvent.click(screen.getByRole('button', { name: 'Settings', exact: true }))
+      await userEvent.click(picker())
+      await userEvent.click(screen.getByRole('option', { name: /German/ }))
+      expect(picker()).toBeDisabled()
+      await userEvent.click(screen.getByRole('link', { name: 'Leave' }))
+      expect(screen.getByText('Elsewhere')).toBeInTheDocument()
+      return api
+    }
+
+    async function comeBack() {
+      await userEvent.click(screen.getByRole('link', { name: 'Back' }))
+      await userEvent.click(await screen.findByRole('button', { name: 'Settings', exact: true }))
+      await vi.waitFor(() => expect(reprocessButtons()).toHaveLength(2))
+    }
+
+    it('keeps the pick, its progress and the notes hold when the page is reopened mid-download', async () => {
+      const handle: { finish?: () => void } = {}
+      const api = await pickGermanAndLeave(handle)
+      api.setHandler('whisper:get-setup-status', {
+        phase: 'downloading-model',
+        percent: 19,
+        meetingLanguage: 'de'
+      })
+      await comeBack()
+
+      expect(picker()).toHaveTextContent('German')
+      expect(picker()).toBeDisabled()
+      expect(await screen.findByRole('status')).toHaveTextContent(/19/)
+      expect(reprocessButtons()[0]).toBeDisabled()
+      expect(reprocessButtons()[1]).toBeDisabled()
+
+      // The download finishes while the page is open again.
+      await act(async () => handle.finish!())
+      await vi.waitFor(() => expect(picker()).toBeEnabled())
+      expect(picker()).toHaveTextContent('German')
+      expect(reprocessButtons()[0]).toBeEnabled()
+      expect(reprocessButtons()[1]).toBeDisabled()
+    })
+
+    it('keeps the picked language when the download finishes while the page is closed', async () => {
+      const handle: { finish?: () => void } = {}
+      await pickGermanAndLeave(handle)
+      await act(async () => handle.finish!())
+      await comeBack()
+
+      expect(picker()).toHaveTextContent('German')
+      await vi.waitFor(() => expect(picker()).toBeEnabled())
+      expect(reprocessButtons()[1]).toBeDisabled()
+    })
+
+    async function submitGermanAndLeave() {
+      const handle: { finish?: () => void } = {}
+      const api = await pickGermanAndLeave(handle)
+      await act(async () => handle.finish!())
+      await comeBack()
+      await vi.waitFor(() => expect(picker()).toBeEnabled())
+      await userEvent.click(reprocessButtons()[0])
+      await vi.waitFor(() =>
+        expect(api.invoke).toHaveBeenCalledWith('transcription:retry', 'test-123', {
+          meetingLanguage: 'de'
+        })
+      )
+      await userEvent.click(screen.getByRole('link', { name: 'Leave' }))
+      expect(screen.getByText('Elsewhere')).toBeInTheDocument()
+      return api
+    }
+
+    it('shows the new language on return when the reprocess completed while away', async () => {
+      const api = await submitGermanAndLeave()
+      api.setHandler('recording:get-detail', { ...baseDetail, meetingLanguage: 'de' })
+      await act(async () => {
+        api.emit('transcription:status-changed', { meetingId: 'test-123', status: 'complete' })
+      })
+      await comeBack()
+
+      await vi.waitFor(() => expect(picker()).toBeEnabled())
+      expect(picker()).toHaveTextContent('German')
+      // The pick was adopted, so nothing is left unapplied.
+      expect(
+        screen.queryByText('Reprocess the transcript first to switch this meeting to German.')
+      ).not.toBeInTheDocument()
+      expect(reprocessButtons()[1]).toBeEnabled()
+    })
+
+    it('shows the recording kept its language when the reprocess failed while away', async () => {
+      const api = await submitGermanAndLeave()
+      await act(async () => {
+        api.emit('transcription:status-changed', { meetingId: 'test-123', status: 'failed' })
+      })
+      await comeBack()
+
+      expect(
+        screen.getByText("Reprocessing in German failed. This meeting's language is still English.")
+      ).toBeInTheDocument()
+      expect(picker()).toHaveTextContent('English')
+    })
+  })
+
   it('shows a persisted transcription shortage in Notes and Transcript and clears it on retry', async () => {
     const api = window.electronAPI as unknown as MockElectronAPI
     api.setHandler('transcription:get-status', 'failed')

@@ -503,5 +503,19 @@
   "settings.reportGenerating": "Létrehozás…",
   "settings.reportCopied": "A jelentés a vágólapra másolva.",
   "settings.reportSaved": "A jelentés a Letöltések mappa Gideon's Notizen almappájába mentve.",
-  "settings.reportFailed": "A jelentést nem sikerült létrehozni."
+  "settings.reportFailed": "A jelentést nem sikerült létrehozni.",
+  "meeting.reprocessNotesLanguageHint": "Először dolgozza fel újra az átiratot, hogy ezt az értekezletet {language} nyelvre váltsa.",
+  "meeting.reprocessLanguageFailed": "Az újrafeldolgozás {language} nyelven nem sikerült. Ennek az értekezletnek a nyelve továbbra is: {current}.",
+  "recording.whichMeetingTitle": "Melyik megbeszélés ez?",
+  "recording.whichMeetingBody": "Válassz egyet az AI-jegyzetek elindításához.",
+  "recording.noneOfTheseMeetings": "Egyik sem",
+  "recording.meetingChoicesLabel": "Folyamatban lévő megbeszélések",
+  "upcoming.localOutlookNotReady": "Az Outlook (klasszikus) meg van nyitva, de még nem áll készen. Kattintson egyszer az Outlook ablakába, majd próbálja újra.",
+  "settings.macosCalendarAccount": "macOS Naptár (helyi)",
+  "settings.syncReconnectRequiredMacos": "A naptárakhoz való hozzáférés ki van kapcsolva. Engedélyezze az Gideon's Notizen hozzáférését itt: Rendszerbeállítások › Adatvédelem és biztonság › Naptárak, és a szinkronizálás folytatódik.",
+  "settings.openPrivacySettings": "Adatvédelmi beállítások megnyitása",
+  "upcoming.connectMacosCalendar": "macOS Naptár (helyi) csatlakoztatása",
+  "upcoming.macosCalendar": "macOS Naptár (helyi)",
+  "upcoming.macosCalendarPermissionDenied": "A Gideon's Notizen hozzáférésre van szüksége a naptáraihoz. Engedélyezze a Rendszerbeállításokban, majd próbálja újra.",
+  "upcoming.macosCalendarNotAnswered": "A naptár-hozzáférési kérésre nem érkezett válasz. Próbáljon meg újra csatlakozni."
 }

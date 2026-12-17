@@ -503,5 +503,19 @@
   "settings.reportGenerating": "Δημιουργείται…",
   "settings.reportCopied": "Η αναφορά αντιγράφηκε στο πρόχειρο.",
   "settings.reportSaved": "Η αναφορά αποθηκεύτηκε στον υποφάκελο Gideon's Notizen του φακέλου λήψεων.",
-  "settings.reportFailed": "Δεν ήταν δυνατή η δημιουργία της αναφοράς."
+  "settings.reportFailed": "Δεν ήταν δυνατή η δημιουργία της αναφοράς.",
+  "meeting.reprocessNotesLanguageHint": "Επανεπεξεργαστείτε πρώτα την απομαγνητοφώνηση για να αλλάξετε αυτή τη συνάντηση σε {language}.",
+  "meeting.reprocessLanguageFailed": "Η επανεπεξεργασία σε {language} απέτυχε. Η γλώσσα αυτής της συνάντησης παραμένει: {current}.",
+  "recording.whichMeetingTitle": "Ποια σύσκεψη είναι αυτή;",
+  "recording.whichMeetingBody": "Επιλέξτε μία για να ξεκινήσουν οι σημειώσεις AI.",
+  "recording.noneOfTheseMeetings": "Καμία από αυτές",
+  "recording.meetingChoicesLabel": "Συσκέψεις σε εξέλιξη",
+  "upcoming.localOutlookNotReady": "Το Outlook (κλασικό) είναι ανοιχτό, αλλά δεν είναι έτοιμο. Κάντε μία φορά κλικ στο παράθυρο του Outlook και δοκιμάστε ξανά.",
+  "settings.macosCalendarAccount": "Ημερολόγιο macOS (τοπικό)",
+  "settings.syncReconnectRequiredMacos": "Η πρόσβαση στα ημερολόγια είναι απενεργοποιημένη. Επιτρέψτε την πρόσβαση στο Gideon's Notizen στο Ρυθμίσεις συστήματος › Απόρρητο και ασφάλεια › Ημερολόγια και ο συγχρονισμός θα συνεχιστεί.",
+  "settings.openPrivacySettings": "Άνοιγμα ρυθμίσεων απορρήτου",
+  "upcoming.connectMacosCalendar": "Σύνδεση: Ημερολόγιο macOS (τοπικό)",
+  "upcoming.macosCalendar": "Ημερολόγιο macOS (τοπικό)",
+  "upcoming.macosCalendarPermissionDenied": "Το Gideon's Notizen χρειάζεται πρόσβαση στα ημερολόγιά σας. Επιτρέψτε την στις Ρυθμίσεις συστήματος και δοκιμάστε ξανά.",
+  "upcoming.macosCalendarNotAnswered": "Το αίτημα πρόσβασης στα ημερολόγια δεν απαντήθηκε. Δοκιμάστε να συνδεθείτε ξανά."
 }

@@ -503,5 +503,19 @@
   "settings.reportGenerating": "Se creează…",
   "settings.reportCopied": "Raportul a fost copiat în clipboard.",
   "settings.reportSaved": "Raportul a fost salvat în subdosarul Gideon's Notizen al folderului Descărcări.",
-  "settings.reportFailed": "Raportul nu a putut fi creat."
+  "settings.reportFailed": "Raportul nu a putut fi creat.",
+  "meeting.reprocessNotesLanguageHint": "Reprocesați mai întâi transcrierea pentru a trece această întâlnire la {language}.",
+  "meeting.reprocessLanguageFailed": "Reprocesarea în {language} a eșuat. Limba acestei întâlniri este în continuare {current}.",
+  "recording.whichMeetingTitle": "Care este această întâlnire?",
+  "recording.whichMeetingBody": "Alege una pentru a porni notițele AI.",
+  "recording.noneOfTheseMeetings": "Niciuna dintre acestea",
+  "recording.meetingChoicesLabel": "Întâlniri în desfășurare",
+  "upcoming.localOutlookNotReady": "Outlook (clasic) este deschis, dar nu este gata. Fă clic o dată în fereastra Outlook, apoi încearcă din nou.",
+  "settings.macosCalendarAccount": "Calendar macOS (local)",
+  "settings.syncReconnectRequiredMacos": "Accesul la calendare este dezactivat. Permite accesul pentru Gideon's Notizen în Setări de sistem › Confidențialitate și securitate › Calendare și sincronizarea se reia.",
+  "settings.openPrivacySettings": "Deschide setările de confidențialitate",
+  "upcoming.connectMacosCalendar": "Conectează Calendar macOS (local)",
+  "upcoming.macosCalendar": "Calendar macOS (local)",
+  "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen are nevoie de acces la calendarele tale. Permite-l în Setări de sistem, apoi încearcă din nou.",
+  "upcoming.macosCalendarNotAnswered": "Cererea de acces la calendare nu a primit răspuns. Încearcă să te conectezi din nou."
 }

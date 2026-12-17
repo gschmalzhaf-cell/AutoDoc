@@ -503,5 +503,19 @@
   "settings.reportGenerating": "Bezig met maken…",
   "settings.reportCopied": "Het rapport is naar het klembord gekopieerd.",
   "settings.reportSaved": "Het rapport is opgeslagen in de Gideon's Notizen-submap van uw map Downloads.",
-  "settings.reportFailed": "Het rapport kon niet worden gemaakt."
+  "settings.reportFailed": "Het rapport kon niet worden gemaakt.",
+  "meeting.reprocessNotesLanguageHint": "Verwerk eerst de transcriptie opnieuw om deze vergadering naar {language} om te zetten.",
+  "meeting.reprocessLanguageFailed": "Opnieuw verwerken in {language} is mislukt. De taal van deze vergadering is nog steeds {current}.",
+  "recording.whichMeetingTitle": "Welke vergadering is dit?",
+  "recording.whichMeetingBody": "Kies er een om AI-notities te starten.",
+  "recording.noneOfTheseMeetings": "Geen van deze",
+  "recording.meetingChoicesLabel": "Lopende vergaderingen",
+  "upcoming.localOutlookNotReady": "Outlook (klassiek) is geopend, maar nog niet gereed. Klik één keer in het Outlook-venster en probeer het daarna opnieuw.",
+  "settings.macosCalendarAccount": "macOS Agenda (lokaal)",
+  "settings.syncReconnectRequiredMacos": "Toegang tot agenda’s staat uit. Geef Gideon's Notizen toegang via Systeeminstellingen › Privacy en beveiliging › Agenda’s, dan wordt de synchronisatie hervat.",
+  "settings.openPrivacySettings": "Privacy-instellingen openen",
+  "upcoming.connectMacosCalendar": "macOS Agenda (lokaal) verbinden",
+  "upcoming.macosCalendar": "macOS Agenda (lokaal)",
+  "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen heeft toegang tot je agenda’s nodig. Sta dit toe in Systeeminstellingen en probeer het opnieuw.",
+  "upcoming.macosCalendarNotAnswered": "Het verzoek om toegang tot agenda’s is niet beantwoord. Probeer opnieuw verbinding te maken."
 }

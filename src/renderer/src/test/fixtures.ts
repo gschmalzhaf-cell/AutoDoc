@@ -10,8 +10,10 @@ import type {
 } from '../../../shared/types'
 import type { SearchResult, UpdateStatus } from '../../../preload/ipc.d'
 import { useCalendarStore } from '../stores/calendar'
+import { autoOpenedCalendarPickers } from '../stores/calendar-auto-open'
 import { useChatStore } from '../stores/chat'
 import { useRecordingStore } from '../stores/recording'
+import { resetReprocessLanguageStore } from '../stores/reprocess-language'
 import { useSearchStore } from '../stores/search'
 import { useToastStore } from '../stores/toast'
 
@@ -74,16 +76,20 @@ export function installMockElectronApi(
 }
 
 export function resetRendererStores(): void {
+  autoOpenedCalendarPickers.clear()
   window.localStorage?.removeItem('autodoc-ask-ai-chat')
   useCalendarStore.setState({
     accounts: [],
     isConnecting: false,
     events: [],
-    isSyncing: false
+    isSyncing: false,
+    syncTokens: [],
+    statuses: []
   })
   useChatStore.setState({ messages: [], draftInput: '', meetingScope: null })
   useSearchStore.setState({ query: '', results: [], searched: false })
   useToastStore.setState({ activeToast: null })
+  resetReprocessLanguageStore()
   useRecordingStore.setState({
     isRecording: false,
     meetingId: null,

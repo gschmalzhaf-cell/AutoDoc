@@ -503,5 +503,19 @@
   "settings.reportGenerating": "Wird erstellt…",
   "settings.reportCopied": "Der Bericht wurde in die Zwischenablage kopiert.",
   "settings.reportSaved": "Der Bericht wurde im Unterordner Gideon's Notizen Ihrer Downloads gespeichert.",
-  "settings.reportFailed": "Der Bericht konnte nicht erstellt werden."
+  "settings.reportFailed": "Der Bericht konnte nicht erstellt werden.",
+  "meeting.reprocessNotesLanguageHint": "Verarbeiten Sie zuerst das Transkript neu, um dieses Meeting auf {language} umzustellen.",
+  "meeting.reprocessLanguageFailed": "Die Neuverarbeitung auf {language} ist fehlgeschlagen. Die Sprache dieses Meetings ist weiterhin {current}.",
+  "recording.whichMeetingTitle": "Welches Meeting ist das?",
+  "recording.whichMeetingBody": "Wählen Sie eines aus, um KI-Notizen zu starten.",
+  "recording.noneOfTheseMeetings": "Keines davon",
+  "recording.meetingChoicesLabel": "Laufende Meetings",
+  "upcoming.localOutlookNotReady": "Outlook (Classic) ist geöffnet, aber noch nicht bereit. Klicken Sie einmal in das Outlook-Fenster und versuchen Sie es dann erneut.",
+  "settings.macosCalendarAccount": "macOS-Kalender (lokal)",
+  "settings.syncReconnectRequiredMacos": "Der Kalenderzugriff ist ausgeschaltet. Erlauben Sie Gideon's Notizen den Zugriff unter Systemeinstellungen › Datenschutz & Sicherheit › Kalender, dann wird die Synchronisierung fortgesetzt.",
+  "settings.openPrivacySettings": "Datenschutzeinstellungen öffnen",
+  "upcoming.connectMacosCalendar": "macOS-Kalender (lokal) verbinden",
+  "upcoming.macosCalendar": "macOS-Kalender (lokal)",
+  "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen benötigt Zugriff auf Ihre Kalender. Erlauben Sie ihn in den Systemeinstellungen und versuchen Sie es dann erneut.",
+  "upcoming.macosCalendarNotAnswered": "Die Anfrage für den Kalenderzugriff wurde nicht beantwortet. Versuchen Sie die Verbindung erneut."
 }

@@ -503,5 +503,19 @@
   "settings.reportGenerating": "Створення…",
   "settings.reportCopied": "Звіт скопійовано в буфер обміну.",
   "settings.reportSaved": "Звіт збережено в підпапці Gideon's Notizen папки Завантаження.",
-  "settings.reportFailed": "Не вдалося створити звіт."
+  "settings.reportFailed": "Не вдалося створити звіт.",
+  "meeting.reprocessNotesLanguageHint": "Спочатку переопрацюйте транскрипт, щоб перевести цю зустріч на {language}.",
+  "meeting.reprocessLanguageFailed": "Переопрацювання мовою {language} не вдалося. Мова цієї зустрічі досі {current}.",
+  "recording.whichMeetingTitle": "Яка це зустріч?",
+  "recording.whichMeetingBody": "Виберіть одну, щоб запустити нотатки ШІ.",
+  "recording.noneOfTheseMeetings": "Жодна з цих",
+  "recording.meetingChoicesLabel": "Поточні зустрічі",
+  "upcoming.localOutlookNotReady": "Outlook (класичний) відкрито, але він ще не готовий. Клацніть один раз у вікні Outlook і повторіть спробу.",
+  "settings.macosCalendarAccount": "Календар macOS (локальний)",
+  "settings.syncReconnectRequiredMacos": "Доступ до календарів вимкнено. Дозвольте Gideon's Notizen доступ у розділі Системні параметри › Конфіденційність і безпека › Календарі, і синхронізація відновиться.",
+  "settings.openPrivacySettings": "Відкрити параметри конфіденційності",
+  "upcoming.connectMacosCalendar": "Підключити Календар macOS (локальний)",
+  "upcoming.macosCalendar": "Календар macOS (локальний)",
+  "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen потрібен доступ до ваших календарів. Дозвольте його в Системних параметрах і повторіть спробу.",
+  "upcoming.macosCalendarNotAnswered": "Запит на доступ до календарів залишився без відповіді. Спробуйте підключитися ще раз."
 }

@@ -9,6 +9,7 @@ import {
 } from '../../shared/ui-language'
 import type { PrefsStore } from '../services/prefs-store'
 import { setMainUiLanguage } from '../services/ui-locale'
+import { republishCalendarLabels } from '../services/calendar-label-refresh'
 import { refreshApplicationMenu } from '../services/application-menu'
 import {
   isMeetingLanguageAvailable,
@@ -31,6 +32,28 @@ export function meetingLanguageNeedsMemoryMessage(
     return `Meeting language ${normalizeMeetingLanguage(language)} needs a more powerful PC`
   }
   return `Meeting language ${normalizeMeetingLanguage(language)} needs 16 GB of memory on this Mac`
+}
+
+/**
+ * Why this computer cannot process a meeting language, or null when it can.
+ * The global preference and a recording's own language share this check, so
+ * both refuse the same languages for the same reasons.
+ */
+export async function getMeetingLanguageBlockReason(
+  language: MeetingLanguageCode,
+  getMeetingLanguageAvailability: () => MeetingLanguageAvailability = currentMeetingLanguageAvailability
+): Promise<string | null> {
+  await waitForWindowsNotesModel()
+  if (!isMeetingLanguageAvailable(language, getMeetingLanguageAvailability())) {
+    return meetingLanguageNeedsMemoryMessage(language)
+  }
+  if (process.platform === 'win32') {
+    const engine = await getWindowsMeetingLanguageAvailability(language)
+    if (engine.availability === 'locked') {
+      return engine.reason ?? "This language isn't available on this PC."
+    }
+  }
+  return null
 }
 
 function broadcastAnalyticsConsent(enabled: boolean): void {
@@ -205,6 +228,8 @@ export function registerPrefsIpc(
     refreshApplicationMenu()
     broadcastUiLanguage(next)
     refreshNotificationLocale()
+    // Provider-name labels on events are translated when stamped.
+    republishCalendarLabels()
   })
 
   ipcMain.handle('prefs:get-meeting-language', (): MeetingLanguageCode => {
@@ -227,16 +252,11 @@ export function registerPrefsIpc(
     if (!isMeetingLanguageCode(language)) {
       throw new Error('This meeting language is not supported.')
     }
-    await waitForWindowsNotesModel()
-    if (!isMeetingLanguageAvailable(language, getMeetingLanguageAvailability())) {
-      throw new Error(meetingLanguageNeedsMemoryMessage(language))
-    }
-    if (process.platform === 'win32') {
-      const engine = await getWindowsMeetingLanguageAvailability(language)
-      if (engine.availability === 'locked') {
-        throw new Error(engine.reason ?? "This language isn't available on this PC.")
-      }
-    }
+    const blockReason = await getMeetingLanguageBlockReason(
+      language,
+      getMeetingLanguageAvailability
+    )
+    if (blockReason) throw new Error(blockReason)
     if (request !== latestMeetingLanguageRequest) return
     prefsStore.setMeetingLanguage(language)
   })
