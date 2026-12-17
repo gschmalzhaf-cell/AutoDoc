@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "Tilslut macOS Kalender (lokal)",
   "upcoming.macosCalendar": "macOS Kalender (lokal)",
   "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen har brug for adgang til dine kalendere. Giv adgang i Systemindstillinger, og prøv igen.",
-  "upcoming.macosCalendarNotAnswered": "Anmodningen om adgang til kalendere blev ikke besvaret. Prøv at oprette forbindelse igen."
+  "upcoming.macosCalendarNotAnswered": "Anmodningen om adgang til kalendere blev ikke besvaret. Prøv at oprette forbindelse igen.",
+  "settings.defaultNotesStyle": "Standard-referattype",
+  "settings.defaultNotesStyleDescription": "Vælg hvilken referattype der vises som standard for nye møder og møder uden eget valg."
 }

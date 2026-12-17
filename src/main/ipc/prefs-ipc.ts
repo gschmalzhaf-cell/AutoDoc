@@ -7,6 +7,8 @@ import {
   normalizeUiLanguage,
   type UiLanguageCode
 } from '../../shared/ui-language'
+import { isNotesStyle, normalizeNotesStyle } from '../../shared/notes-style'
+import type { NotesStyle } from '../../shared/types'
 import type { PrefsStore } from '../services/prefs-store'
 import { setMainUiLanguage } from '../services/ui-locale'
 import { republishCalendarLabels } from '../services/calendar-label-refresh'
@@ -95,6 +97,13 @@ function broadcastUiLanguage(language: UiLanguageCode): void {
   const windows = BrowserWindow.getAllWindows()
   for (const win of windows) {
     win.webContents.send('prefs:ui-language-changed', language)
+  }
+}
+
+function broadcastDefaultNotesStyle(style: NotesStyle): void {
+  const windows = BrowserWindow.getAllWindows()
+  for (const win of windows) {
+    win.webContents.send('prefs:default-notes-style-changed', style)
   }
 }
 
@@ -292,5 +301,18 @@ export function registerPrefsIpc(
 
   ipcMain.handle('prefs:set-notes-engine-ready-dismissed', (_event, dismissed: boolean): void => {
     prefsStore.setNotesEngineReadyDismissed(dismissed)
+  })
+
+  ipcMain.handle('prefs:get-default-notes-style', (): NotesStyle => {
+    return prefsStore.getDefaultNotesStyle()
+  })
+
+  ipcMain.handle('prefs:set-default-notes-style', (_event, style: unknown): void => {
+    if (!isNotesStyle(style)) {
+      throw new Error('This protocol type is not supported.')
+    }
+    const next = normalizeNotesStyle(style)
+    prefsStore.setDefaultNotesStyle(next)
+    broadcastDefaultNotesStyle(next)
   })
 }

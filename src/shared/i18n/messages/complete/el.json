@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "Σύνδεση: Ημερολόγιο macOS (τοπικό)",
   "upcoming.macosCalendar": "Ημερολόγιο macOS (τοπικό)",
   "upcoming.macosCalendarPermissionDenied": "Το Gideon's Notizen χρειάζεται πρόσβαση στα ημερολόγιά σας. Επιτρέψτε την στις Ρυθμίσεις συστήματος και δοκιμάστε ξανά.",
-  "upcoming.macosCalendarNotAnswered": "Το αίτημα πρόσβασης στα ημερολόγια δεν απαντήθηκε. Δοκιμάστε να συνδεθείτε ξανά."
+  "upcoming.macosCalendarNotAnswered": "Το αίτημα πρόσβασης στα ημερολόγια δεν απαντήθηκε. Δοκιμάστε να συνδεθείτε ξανά.",
+  "settings.defaultNotesStyle": "Προεπιλεγμένος τύπος πρακτικού",
+  "settings.defaultNotesStyleDescription": "Επιλέξτε ποιος τύπος πρακτικού θα εμφανίζεται από προεπιλογή για νέες συσκέψεις και συσκέψεις χωρίς προσαρμοσμένη επιλογή."
 }

@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "Anslut macOS Kalender (lokal)",
   "upcoming.macosCalendar": "macOS Kalender (lokal)",
   "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen behöver åtkomst till dina kalendrar. Tillåt det i Systeminställningar och försök igen.",
-  "upcoming.macosCalendarNotAnswered": "Begäran om kalenderåtkomst besvarades inte. Försök ansluta igen."
+  "upcoming.macosCalendarNotAnswered": "Begäran om kalenderåtkomst besvarades inte. Försök ansluta igen.",
+  "settings.defaultNotesStyle": "Standardtyp för protokoll",
+  "settings.defaultNotesStyleDescription": "Välj vilken protokolltyp som visas som standard för nya möten och möten utan eget val."
 }

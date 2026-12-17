@@ -41,6 +41,7 @@ nsis:
   createDesktopShortcut: always
   include: build/installer.nsh
 mac:
+  artifactName: gideons-notizen-${version}-mac.${ext}
   target:
     - dmg
     - zip
@@ -75,13 +76,14 @@ mac:
       to: mlx-whisper-turbo-transcribe.py
   notarize: true
 dmg:
-  artifactName: ${name}-${version}.${ext}
+  artifactName: gideons-notizen-${version}.${ext}
   icon: null
   window:
     width: 540
     height: 380
   writeUpdateInfo: false
 linux:
+  artifactName: gideons-notizen-${version}.${ext}
   target:
     - AppImage
     - snap
@@ -89,7 +91,7 @@ linux:
   maintainer: Duet Display, Inc.
   category: Utility
 appImage:
-  artifactName: ${name}-${version}.${ext}
+  artifactName: gideons-notizen-${version}.${ext}
 beforePack: ./scripts/verify-build-flavor.cjs
 afterPack: ./scripts/after-pack-mac-privacy.cjs
 npmRebuild: false

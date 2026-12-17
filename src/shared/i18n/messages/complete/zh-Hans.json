@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "连接 macOS 日历（本地）",
   "upcoming.macosCalendar": "macOS 日历（本地）",
   "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen 需要访问你的日历。请在系统设置中允许，然后重试。",
-  "upcoming.macosCalendarNotAnswered": "日历访问请求未得到回应。请重新尝试连接。"
+  "upcoming.macosCalendarNotAnswered": "日历访问请求未得到回应。请重新尝试连接。",
+  "settings.defaultNotesStyle": "默认纪要类型",
+  "settings.defaultNotesStyleDescription": "选择新会议和未单独设置的会议默认显示的纪要类型。"
 }

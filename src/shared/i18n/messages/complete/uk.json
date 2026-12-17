@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "Підключити Календар macOS (локальний)",
   "upcoming.macosCalendar": "Календар macOS (локальний)",
   "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen потрібен доступ до ваших календарів. Дозвольте його в Системних параметрах і повторіть спробу.",
-  "upcoming.macosCalendarNotAnswered": "Запит на доступ до календарів залишився без відповіді. Спробуйте підключитися ще раз."
+  "upcoming.macosCalendarNotAnswered": "Запит на доступ до календарів залишився без відповіді. Спробуйте підключитися ще раз.",
+  "settings.defaultNotesStyle": "Тип протоколу за замовчуванням",
+  "settings.defaultNotesStyleDescription": "Виберіть тип протоколу, який відображатиметься за замовчуванням для нових зустрічей і зустрічей без власного вибору."
 }

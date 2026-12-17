@@ -24,7 +24,7 @@ describe('GitHub star IPC', () => {
     expect(
       await handlers.get('github-star:open')!({ sender: 'main' }, 'https://evil.example')
     ).toBe(true)
-    expect(openExternal).toHaveBeenCalledWith('https://github.com/DuetDisplay/AutoDoc')
+    expect(openExternal).toHaveBeenCalledWith('https://github.com/gschmalzhaf-cell/AutoDoc')
   })
   it('rejects untrusted senders and malformed reservation IDs', async () => {
     expect(await handlers.get('github-star:reserve')!({ sender: 'other' })).toBeNull()

@@ -25,9 +25,11 @@ vi.mock('../../services/mistral-ollama-adapter', () => ({
   listMistralModels: (...args: unknown[]) => listMistralModels(...args)
 }))
 
+let mistralEnabled = true
+
 vi.mock('../../services/mistral-config', () => ({
   getMistralNotesModel: () => 'mistral-small-latest',
-  isMistralModeEnabled: () => true
+  isMistralModeEnabled: () => mistralEnabled
 }))
 
 import { registerMistralIpc } from '../mistral-ipc'
@@ -48,7 +50,8 @@ function createDeps() {
     markSetupReady: vi.fn(),
     markSetupStarting: vi.fn(),
     markSetupFailed: vi.fn(),
-    getSetupStatus: vi.fn().mockReturnValue({ phase: 'ready', percent: 100 })
+    getSetupStatus: vi.fn().mockReturnValue({ phase: 'ready', percent: 100 }),
+    onProviderChanged: vi.fn()
   }
 }
 
@@ -60,6 +63,7 @@ function register(deps = createDeps()) {
 describe('mistral IPC', () => {
   beforeEach(() => {
     handlers.clear()
+    mistralEnabled = true
     validateMistralApiKey.mockReset()
     ensureMistralOllamaAdapter.mockReset()
     closeMistralOllamaAdapter.mockReset()
@@ -90,6 +94,7 @@ describe('mistral IPC', () => {
   })
 
   it('validates, stores, and activates the key', async () => {
+    mistralEnabled = false
     const deps = register()
 
     const result = (await handler('mistral:set-api-key')(undefined, ' new-key ')) as {
@@ -101,8 +106,21 @@ describe('mistral IPC', () => {
     expect(deps.setStoredApiKey).toHaveBeenCalledWith('new-key')
     expect(ensureMistralOllamaAdapter).toHaveBeenCalled()
     expect(deps.markSetupReady).toHaveBeenCalled()
+    expect(deps.onProviderChanged).toHaveBeenCalledWith('mistral')
     expect(result.ok).toBe(true)
     expect(result.keyStored).toBe(false) // getStoredApiKey still returns '' in this fixture
+  })
+
+  it('does not trigger provider switch rebuild when replacing an already-active Mistral key', async () => {
+    mistralEnabled = true
+    const deps = register()
+
+    const result = (await handler('mistral:set-api-key')(undefined, 'rotated-key')) as {
+      ok: boolean
+    }
+
+    expect(result.ok).toBe(true)
+    expect(deps.onProviderChanged).not.toHaveBeenCalled()
   })
 
   it('rejects an invalid key without storing it', async () => {
@@ -133,7 +151,8 @@ describe('mistral IPC', () => {
     expect(validateMistralApiKey).not.toHaveBeenCalled()
   })
 
-  it('clears the stored key and stops the adapter', async () => {
+  it('clears the stored key, stops the adapter, and notifies provider switch to ollama', async () => {
+    mistralEnabled = true
     const deps = register()
     process.env.MISTRAL_API_KEY = 'env-key'
 
@@ -141,6 +160,7 @@ describe('mistral IPC', () => {
 
     expect(deps.clearStoredApiKey).toHaveBeenCalled()
     expect(closeMistralOllamaAdapter).toHaveBeenCalled()
+    expect(deps.onProviderChanged).toHaveBeenCalledWith('ollama')
     expect(process.env.MISTRAL_API_KEY).toBeUndefined()
   })
 

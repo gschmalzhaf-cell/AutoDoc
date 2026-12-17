@@ -682,4 +682,33 @@ describe('PrefsStore', () => {
     expect(store.getNotesEngineReadyDismissed()).toBe(true)
     expect(store.getNotesEngineUpgradeEligible()).toBe(false)
   })
+
+  it('reads, validates, persists, and broadcasts default protocol type changes', () => {
+    const send = vi.fn()
+    vi.mocked(BrowserWindow.getAllWindows).mockReturnValue([
+      { webContents: { send }, setBackgroundColor: vi.fn() }
+    ] as unknown as ReturnType<typeof BrowserWindow.getAllWindows>)
+    registerPrefsIpc(store)
+
+    const getReg = vi
+      .mocked(ipcMain.handle)
+      .mock.calls.findLast(([channel]) => channel === 'prefs:get-default-notes-style')
+    const setReg = vi
+      .mocked(ipcMain.handle)
+      .mock.calls.findLast(([channel]) => channel === 'prefs:set-default-notes-style')
+    if (!getReg || !setReg) {
+      throw new Error('Expected default notes style handlers to be registered')
+    }
+
+    const getDefaultStyle = getReg[1] as unknown as () => string
+    const setDefaultStyle = setReg[1] as unknown as (event: unknown, style: unknown) => void
+
+    expect(getDefaultStyle()).toBe('full')
+    expect(() => setDefaultStyle({}, 'invalid')).toThrow('This protocol type is not supported.')
+
+    setDefaultStyle({}, 'actions')
+    expect(getDefaultStyle()).toBe('actions')
+    expect(store.getDefaultNotesStyle()).toBe('actions')
+    expect(send).toHaveBeenCalledWith('prefs:default-notes-style-changed', 'actions')
+  })
 })

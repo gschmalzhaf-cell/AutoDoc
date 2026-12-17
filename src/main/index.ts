@@ -346,7 +346,7 @@ let ollamaPostWakeScheduler: ReturnType<typeof createOllamaPostWakeScheduler> | 
 let shutdownTranscriptionWorker: (() => void) | null = null
 let shutdownAskAiConversationHolds: () => void = () => {}
 let refreshAskAiPassageIndex: (
-  trigger: 'launch' | 'notes' | 'model',
+  trigger: 'launch' | 'notes' | 'model' | 'provider',
   model?: string
 ) => void = () => {}
 let isQuitting = false
@@ -2475,7 +2475,12 @@ app.whenReady().then(async () => {
     markSetupReady: markOllamaSetupReady,
     markSetupStarting: markOllamaSetupStarting,
     markSetupFailed: markOllamaSetupFailed,
-    getSetupStatus: () => ({ ...ollamaSetupState })
+    getSetupStatus: () => ({ ...ollamaSetupState }),
+    onProviderChanged: () => {
+      void managedOllamaManager.refreshAskAiAvailability().finally(() => {
+        refreshAskAiPassageIndex('provider')
+      })
+    }
   })
   registerReportIpc({
     getRuntimeInfo: () =>

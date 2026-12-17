@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "Poveži Kalendar macOS (lokalni)",
   "upcoming.macosCalendar": "Kalendar macOS (lokalni)",
   "upcoming.macosCalendarPermissionDenied": "Aplikaciji Gideon's Notizen potreban je pristup vašim kalendarima. Dopustite ga u Postavkama sustava i pokušajte ponovno.",
-  "upcoming.macosCalendarNotAnswered": "Zahtjev za pristup kalendarima ostao je bez odgovora. Pokušajte se ponovno povezati."
+  "upcoming.macosCalendarNotAnswered": "Zahtjev za pristup kalendarima ostao je bez odgovora. Pokušajte se ponovno povezati.",
+  "settings.defaultNotesStyle": "Zadani tip zapisnika",
+  "settings.defaultNotesStyleDescription": "Odaberite koji se tip zapisnika zadano prikazuje za nove sastanke i sastanke bez prilagođenog odabira."
 }

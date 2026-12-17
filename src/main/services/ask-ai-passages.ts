@@ -199,6 +199,18 @@ export class AskAiPassages {
     return this.indexing !== null
   }
 
+  invalidateForProviderChange(): void {
+    this.version = `passages-v2:${this.provider.cacheIdentity ?? this.provider.model}:writer180-overlap40:dim${process.env.AUTODOC_ASK_AI_VECTOR_DIM || 'full'}`
+    this.loaded = false
+    this.cacheLoad = null
+    this.vectors.clear()
+    this.passageCache.clear()
+    this.coveredMeetingIds.clear()
+    this.coverageNeedsSave = false
+    this.controlVectors = []
+    this.queryVectors.clear()
+  }
+
   private selectProviderVersion(): void {
     const version = `passages-v2:${this.provider.cacheIdentity ?? this.provider.model}:writer180-overlap40:dim${process.env.AUTODOC_ASK_AI_VECTOR_DIM || 'full'}`
     if (version !== this.version) {
@@ -223,11 +235,14 @@ export class AskAiPassages {
           : await decryptJSON<VectorCache>(this.cachePath)
         // At launch the provider digest may not yet be known. Accept a saved
         // cache for this model/dimension; prepare verifies its installed digest.
+        // Never accept a legacy `:mistral:` cache when running against local Ollama.
         const prefix = `passages-v2:${this.provider.model}`
         const suffix = `:writer180-overlap40:dim${process.env.AUTODOC_ASK_AI_VECTOR_DIM || 'full'}`
+        const isLegacyMistralCache = cache.version === `${prefix}:mistral${suffix}`
         if (
           cache.version === this.version ||
           (allowUnknownIdentity &&
+            !isLegacyMistralCache &&
             this.version === prefix + suffix &&
             cache.version.startsWith(prefix + ':') &&
             cache.version.endsWith(suffix))

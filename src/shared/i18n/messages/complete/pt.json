@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "Ligar Calendário do macOS (local)",
   "upcoming.macosCalendar": "Calendário do macOS (local)",
   "upcoming.macosCalendarPermissionDenied": "O Gideon's Notizen precisa de acesso aos seus calendários. Permita-o em Definições do Sistema e tente novamente.",
-  "upcoming.macosCalendarNotAnswered": "O pedido de acesso aos calendários não foi respondido. Tente ligar novamente."
+  "upcoming.macosCalendarNotAnswered": "O pedido de acesso aos calendários não foi respondido. Tente ligar novamente.",
+  "settings.defaultNotesStyle": "Tipo de ata predefinido",
+  "settings.defaultNotesStyleDescription": "Escolha o tipo de ata apresentado por predefinição para novas reuniões e reuniões sem seleção personalizada."
 }

@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "Połącz Kalendarz macOS (lokalny)",
   "upcoming.macosCalendar": "Kalendarz macOS (lokalny)",
   "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen potrzebuje dostępu do Twoich kalendarzy. Zezwól na dostęp w Ustawieniach systemowych i spróbuj ponownie.",
-  "upcoming.macosCalendarNotAnswered": "Prośba o dostęp do kalendarzy pozostała bez odpowiedzi. Spróbuj połączyć ponownie."
+  "upcoming.macosCalendarNotAnswered": "Prośba o dostęp do kalendarzy pozostała bez odpowiedzi. Spróbuj połączyć ponownie.",
+  "settings.defaultNotesStyle": "Domyślny typ protokołu",
+  "settings.defaultNotesStyleDescription": "Wybierz, który typ protokołu jest domyślnie wyświetlany dla nowych spotkań i spotkań bez własnego wyboru."
 }

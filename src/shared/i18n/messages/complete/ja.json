@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "macOS カレンダー (ローカル) を接続",
   "upcoming.macosCalendar": "macOS カレンダー (ローカル)",
   "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen にはカレンダーへのアクセスが必要です。システム設定で許可してから、もう一度お試しください。",
-  "upcoming.macosCalendarNotAnswered": "カレンダーへのアクセス要求に応答がありませんでした。もう一度接続してください。"
+  "upcoming.macosCalendarNotAnswered": "カレンダーへのアクセス要求に応答がありませんでした。もう一度接続してください。",
+  "settings.defaultNotesStyle": "デフォルトの議事録タイプ",
+  "settings.defaultNotesStyleDescription": "新しい会議や個別に選択していない会議でデフォルト表示する議事録タイプを選択します。"
 }

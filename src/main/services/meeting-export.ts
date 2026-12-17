@@ -12,8 +12,21 @@ import {
   Paragraph,
   TextRun
 } from 'docx'
-import type { MeetingExportFormat, NormalizedNoteItem, NormalizedNotes } from '../../shared/types'
+import type {
+  MeetingExportFormat,
+  NormalizedNoteItem,
+  NormalizedNotes,
+  NotesStyle
+} from '../../shared/types'
 import { NOTES_NEXT_STEPS_VISIBLE, toCustomerFacingNotes } from '../../shared/notes-presentation'
+import {
+  buildChronologicalMinutes,
+  DEFAULT_NOTES_STYLE,
+  filterNotesForStyle,
+  formatNotesClock,
+  hasNotesContentForStyle,
+  styleShowsNextSteps
+} from '../../shared/notes-style'
 import { isWindowsNotesQualityEnabled } from './windows-notes-experiment'
 
 export interface MeetingExportSnapshot {
@@ -26,28 +39,20 @@ export interface MeetingExportSnapshot {
   notes: NormalizedNotes | null
 }
 
-function hasReadableText(...values: Array<string | null | undefined>): boolean {
-  return values.some((value) => typeof value === 'string' && value.trim().length > 0)
-}
-
-function hasReadableItem(item: NormalizedNoteItem): boolean {
-  return hasReadableText(item.title, item.text, item.topic, item.owner, item.deadline)
-}
+const EXPORT_MINUTES_LABELS = {
+  keyTakeaways: 'Key Takeaways',
+  decision: 'Decision',
+  actionItem: 'Action Item'
+} as const
 
 /** Whether a snapshot contains note content worth exporting beyond its meeting masthead. */
-export function hasMeetingExportNotes(snapshot: MeetingExportSnapshot): boolean {
-  const { notes } = snapshot
-  if (!notes) return false
-  if (hasReadableText(notes.overview?.text)) return true
-  if (notes.keyTakeaways.some(hasReadableItem)) return true
-  if (notes.decisions.some(hasReadableItem)) return true
-  if (NOTES_NEXT_STEPS_VISIBLE && notes.nextSteps.some(hasReadableItem)) return true
-  return notes.sections.some(
-    (section) =>
-      hasReadableText(section.summary?.text) ||
-      section.keyPoints.some(hasReadableItem) ||
-      section.supportingDetails.some(hasReadableItem)
-  )
+export function hasMeetingExportNotes(
+  snapshot: MeetingExportSnapshot,
+  style: NotesStyle = DEFAULT_NOTES_STYLE
+): boolean {
+  return hasNotesContentForStyle(snapshot.notes, style, {
+    nextStepsVisibleInFull: NOTES_NEXT_STEPS_VISIBLE
+  })
 }
 
 const PALETTE = {
@@ -276,10 +281,33 @@ function markdownItem(item: NormalizedNoteItem, checklist: boolean): string {
   return `- ${checkbox}${title}${markdownNoteMarkup(item.text)}${suffix}`
 }
 
-function renderMarkdownNotes(snapshot: MeetingExportSnapshot): string[] {
-  const notes = customerFacingNotes(snapshot.notes)
-  if (!notes) return ['_No notes are available for this meeting._', '']
+function renderMarkdownNotes(
+  snapshot: MeetingExportSnapshot,
+  style: NotesStyle = DEFAULT_NOTES_STYLE
+): string[] {
+  const rawNotes = customerFacingNotes(snapshot.notes)
+  if (!rawNotes) return ['_No notes are available for this meeting._', '']
 
+  if (style === 'minutes') {
+    const entries = buildChronologicalMinutes(rawNotes, EXPORT_MINUTES_LABELS)
+    if (entries.length === 0) return ['_No note content is available for this meeting._', '']
+    return [
+      '## Chronological Minutes',
+      '',
+      ...entries.map((entry, index) => {
+        const clock = entry.startMs != null ? `\`${formatNotesClock(entry.startMs)}\` ` : ''
+        const label = entry.label.trim()
+          ? `**${escapeMarkdown(noteHeadingText(entry.label))}** — `
+          : ''
+        const metadata = itemMetadata(entry.item)
+        const suffix = metadata.length ? ` _(${metadata.map(escapeMarkdown).join(' · ')})_` : ''
+        return `${index + 1}. ${clock}${label}${markdownNoteMarkup(entry.item.text)}${suffix}`
+      }),
+      ''
+    ]
+  }
+
+  const notes = filterNotesForStyle(rawNotes, style)
   const lines: string[] = []
   if (notes.overview) {
     lines.push('## Summary', '', markdownNoteMarkup(notes.overview.text), '')
@@ -319,14 +347,17 @@ function renderMarkdownNotes(snapshot: MeetingExportSnapshot): string[] {
   if (notes.decisions.length) {
     lines.push('## Decisions', '', ...notes.decisions.map((item) => markdownItem(item, false)), '')
   }
-  if (NOTES_NEXT_STEPS_VISIBLE && notes.nextSteps.length) {
+  if (styleShowsNextSteps(style, NOTES_NEXT_STEPS_VISIBLE) && notes.nextSteps.length) {
     lines.push('## Next Steps', '', ...notes.nextSteps.map((item) => markdownItem(item, true)), '')
   }
   if (lines.length === 0) lines.push('_No note content is available for this meeting._', '')
   return lines
 }
 
-export function renderMeetingExportMarkdown(snapshot: MeetingExportSnapshot): string {
+export function renderMeetingExportMarkdown(
+  snapshot: MeetingExportSnapshot,
+  style: NotesStyle = DEFAULT_NOTES_STYLE
+): string {
   const lines = [
     `# ${escapeMarkdown(snapshot.detail.title || 'Untitled Meeting')}`,
     '',
@@ -336,7 +367,7 @@ export function renderMeetingExportMarkdown(snapshot: MeetingExportSnapshot): st
     '',
     '---',
     '',
-    ...renderMarkdownNotes(snapshot)
+    ...renderMarkdownNotes(snapshot, style)
   ]
 
   return `${lines
@@ -354,10 +385,31 @@ function plainItem(item: NormalizedNoteItem, checklist: boolean): string {
   return `- ${checkbox}${title}${plainNoteMarkup(item.text)}${suffix}`
 }
 
-function renderPlainTextNotes(snapshot: MeetingExportSnapshot): string[] {
-  const notes = customerFacingNotes(snapshot.notes)
-  if (!notes) return ['No notes are available for this meeting.', '']
+function renderPlainTextNotes(
+  snapshot: MeetingExportSnapshot,
+  style: NotesStyle = DEFAULT_NOTES_STYLE
+): string[] {
+  const rawNotes = customerFacingNotes(snapshot.notes)
+  if (!rawNotes) return ['No notes are available for this meeting.', '']
 
+  if (style === 'minutes') {
+    const entries = buildChronologicalMinutes(rawNotes, EXPORT_MINUTES_LABELS)
+    if (entries.length === 0) return ['No note content is available for this meeting.', '']
+    return [
+      'Chronological Minutes',
+      '',
+      ...entries.map((entry, index) => {
+        const clock = entry.startMs != null ? `[${formatNotesClock(entry.startMs)}] ` : ''
+        const label = entry.label.trim() ? `${noteHeadingText(entry.label)} - ` : ''
+        const metadata = itemMetadata(entry.item)
+        const suffix = metadata.length ? ` (${metadata.map(plainNoteMarkup).join(' | ')})` : ''
+        return `${index + 1}. ${clock}${label}${plainNoteMarkup(entry.item.text)}${suffix}`
+      }),
+      ''
+    ]
+  }
+
+  const notes = filterNotesForStyle(rawNotes, style)
   const lines: string[] = []
   if (notes.overview) lines.push('Summary', '', plainNoteMarkup(notes.overview.text), '')
   if (notes.keyTakeaways.length) {
@@ -385,14 +437,17 @@ function renderPlainTextNotes(snapshot: MeetingExportSnapshot): string[] {
   if (notes.decisions.length) {
     lines.push('Decisions', '', ...notes.decisions.map((item) => plainItem(item, false)), '')
   }
-  if (NOTES_NEXT_STEPS_VISIBLE && notes.nextSteps.length) {
+  if (styleShowsNextSteps(style, NOTES_NEXT_STEPS_VISIBLE) && notes.nextSteps.length) {
     lines.push('Next Steps', '', ...notes.nextSteps.map((item) => plainItem(item, true)), '')
   }
   if (lines.length === 0) lines.push('No note content is available for this meeting.', '')
   return lines
 }
 
-export function renderMeetingExportPlainText(snapshot: MeetingExportSnapshot): string {
+export function renderMeetingExportPlainText(
+  snapshot: MeetingExportSnapshot,
+  style: NotesStyle = DEFAULT_NOTES_STYLE
+): string {
   const lines = [
     noteHeadingText(snapshot.detail.title || 'Untitled Meeting'),
     '',
@@ -400,7 +455,7 @@ export function renderMeetingExportPlainText(snapshot: MeetingExportSnapshot): s
     `Source: ${plainNoteMarkup(snapshot.detail.sourceName || 'Not specified')}`,
     `Duration: ${formatDuration(snapshot.detail.durationSeconds)}`,
     '',
-    ...renderPlainTextNotes(snapshot)
+    ...renderPlainTextNotes(snapshot, style)
   ]
   return `${lines
     .join('\n')
@@ -427,12 +482,40 @@ function htmlItem(item: NormalizedNoteItem, checklist: boolean): string {
   return `<li>${checked}<span>${title}${htmlNoteMarkup(item.text)}${suffix}</span></li>`
 }
 
-function renderHtmlNotes(snapshot: MeetingExportSnapshot): string {
-  const notes = customerFacingNotes(snapshot.notes)
-  if (!notes) {
+function renderHtmlNotes(
+  snapshot: MeetingExportSnapshot,
+  style: NotesStyle = DEFAULT_NOTES_STYLE
+): string {
+  const rawNotes = customerFacingNotes(snapshot.notes)
+  if (!rawNotes) {
     return '<p class="empty">No notes are available for this meeting.</p>'
   }
 
+  if (style === 'minutes') {
+    const entries = buildChronologicalMinutes(rawNotes, EXPORT_MINUTES_LABELS)
+    if (entries.length === 0) {
+      return '<p class="empty">No note content is available for this meeting.</p>'
+    }
+    const items = entries
+      .map((entry) => {
+        const clock =
+          entry.startMs != null
+            ? `<span class="clock">${formatNotesClock(entry.startMs)}</span> `
+            : ''
+        const label = entry.label.trim()
+          ? `<strong>${escapeHtml(xmlSafeText(noteHeadingText(entry.label)))}</strong><span aria-hidden="true"> — </span>`
+          : ''
+        const metadata = itemMetadata(entry.item)
+        const suffix = metadata.length
+          ? `<small>${metadata.map(htmlText).join(' <span aria-hidden="true">·</span> ')}</small>`
+          : ''
+        return `<li><span>${clock}${label}${htmlNoteMarkup(entry.item.text)}${suffix}</span></li>`
+      })
+      .join('')
+    return `<section aria-labelledby="minutes"><h2 id="minutes">Chronological Minutes</h2><ol>${items}</ol></section>`
+  }
+
+  const notes = filterNotesForStyle(rawNotes, style)
   const content: string[] = []
   if (notes.overview) {
     content.push(
@@ -470,7 +553,7 @@ function renderHtmlNotes(snapshot: MeetingExportSnapshot): string {
       `<section aria-labelledby="decisions"><h2 id="decisions">Decisions</h2><ul>${notes.decisions.map((item) => htmlItem(item, false)).join('')}</ul></section>`
     )
   }
-  if (NOTES_NEXT_STEPS_VISIBLE && notes.nextSteps.length) {
+  if (styleShowsNextSteps(style, NOTES_NEXT_STEPS_VISIBLE) && notes.nextSteps.length) {
     content.push(
       `<section aria-labelledby="next-steps"><h2 id="next-steps">Next Steps</h2><ul class="checklist">${notes.nextSteps.map((item) => htmlItem(item, true)).join('')}</ul></section>`
     )
@@ -480,7 +563,10 @@ function renderHtmlNotes(snapshot: MeetingExportSnapshot): string {
   return content.join('')
 }
 
-export function renderMeetingExportHtml(snapshot: MeetingExportSnapshot): string {
+export function renderMeetingExportHtml(
+  snapshot: MeetingExportSnapshot,
+  style: NotesStyle = DEFAULT_NOTES_STYLE
+): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -505,9 +591,10 @@ export function renderMeetingExportHtml(snapshot: MeetingExportSnapshot): string
     dl { display: grid; grid-template-columns: max-content 1fr; gap: 3pt 14pt; margin: 0; }
     dt { color: var(--muted); font-weight: 700; }
     dd { margin: 0; color: var(--secondary); }
-    ul { margin: 0 0 8pt; padding-left: 18pt; }
+    ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
     li { margin: 0 0 4pt; padding-left: 2pt; break-inside: avoid; }
     li small { display: block; color: var(--muted); font-size: 9pt; }
+    .clock { color: var(--muted); font-family: monospace; font-size: 9.5pt; }
     .checklist { list-style: none; padding-left: 0; }
     .checklist li { display: flex; gap: 7pt; }
     .check { color: var(--sage-dark); font-weight: 700; }
@@ -525,7 +612,7 @@ export function renderMeetingExportHtml(snapshot: MeetingExportSnapshot): string
         <dt>Duration</dt><dd>${htmlText(formatDuration(snapshot.detail.durationSeconds))}</dd>
       </dl>
     </header>
-    ${renderHtmlNotes(snapshot)}
+    ${renderHtmlNotes(snapshot, style)}
   </main>
 </body>
 </html>`
@@ -562,12 +649,56 @@ function docxBullet(item: NormalizedNoteItem, checklist: boolean): Paragraph {
   })
 }
 
-function docxNotes(snapshot: MeetingExportSnapshot): Paragraph[] {
+function docxNotes(
+  snapshot: MeetingExportSnapshot,
+  style: NotesStyle = DEFAULT_NOTES_STYLE
+): Paragraph[] {
   const paragraphs: Paragraph[] = []
-  const notes = customerFacingNotes(snapshot.notes)
-  if (!notes)
+  const rawNotes = customerFacingNotes(snapshot.notes)
+  if (!rawNotes)
     return [docxParagraph('No notes are available for this meeting.', 'EmptyState')]
 
+  if (style === 'minutes') {
+    const entries = buildChronologicalMinutes(rawNotes, EXPORT_MINUTES_LABELS)
+    if (entries.length === 0) {
+      return [docxParagraph('No note content is available for this meeting.', 'EmptyState')]
+    }
+    paragraphs.push(
+      new Paragraph({
+        heading: HeadingLevel.HEADING_2,
+        children: [new TextRun('Chronological Minutes')]
+      })
+    )
+    for (const [index, entry] of entries.entries()) {
+      const children: TextRun[] = [new TextRun({ text: `${index + 1}. `, bold: true })]
+      if (entry.startMs != null) {
+        children.push(
+          new TextRun({ text: `[${formatNotesClock(entry.startMs)}] `, color: PALETTE.muted })
+        )
+      }
+      if (entry.label.trim()) {
+        children.push(
+          new TextRun({ text: xmlSafeText(`${noteHeadingText(entry.label)} — `), bold: true })
+        )
+      }
+      children.push(...docxMarkupRuns(entry.item.text))
+      const metadata = itemMetadata(entry.item)
+      if (metadata.length) {
+        children.push(
+          new TextRun({
+            text: xmlSafeText(`  ${metadata.join(' · ')}`),
+            color: PALETTE.muted,
+            italics: true,
+            size: 18
+          })
+        )
+      }
+      paragraphs.push(new Paragraph({ style: 'ListParagraph', children }))
+    }
+    return paragraphs
+  }
+
+  const notes = filterNotesForStyle(rawNotes, style)
   if (notes.overview) {
     paragraphs.push(
       new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun('Summary')] }),
@@ -614,7 +745,7 @@ function docxNotes(snapshot: MeetingExportSnapshot): Paragraph[] {
     )
     paragraphs.push(...notes.decisions.map((item) => docxBullet(item, false)))
   }
-  if (NOTES_NEXT_STEPS_VISIBLE && notes.nextSteps.length) {
+  if (styleShowsNextSteps(style, NOTES_NEXT_STEPS_VISIBLE) && notes.nextSteps.length) {
     paragraphs.push(
       new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun('Next Steps')] })
     )
@@ -685,7 +816,10 @@ function normalizeZipTimestamps(buffer: Buffer): Buffer {
   return normalized
 }
 
-export async function renderMeetingExportDocx(snapshot: MeetingExportSnapshot): Promise<Buffer> {
+export async function renderMeetingExportDocx(
+  snapshot: MeetingExportSnapshot,
+  style: NotesStyle = DEFAULT_NOTES_STYLE
+): Promise<Buffer> {
   const children: Paragraph[] = [
     new Paragraph({ style: 'MastheadKicker', children: [new TextRun('RECORDED MEETING')] }),
     new Paragraph({
@@ -714,7 +848,7 @@ export async function renderMeetingExportDocx(snapshot: MeetingExportSnapshot): 
       ]
     }),
     new Paragraph({ style: 'MastheadRule', children: [] }),
-    ...docxNotes(snapshot)
+    ...docxNotes(snapshot, style)
   ]
 
   const document = new Document({

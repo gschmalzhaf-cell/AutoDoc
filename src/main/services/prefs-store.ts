@@ -1,5 +1,5 @@
 import Store from 'electron-store'
-import { app } from 'electron'
+import { app, safeStorage } from 'electron'
 import {
   DEFAULT_APPEARANCE,
   normalizeAppearance,
@@ -15,11 +15,40 @@ import {
   normalizeUiLanguage,
   type UiLanguageCode
 } from '../../shared/ui-language'
+import type { NotesStyle } from '../../shared/types'
 import { baseVersion } from '../../shared/whats-new'
 import { whatsNewAppVersion } from './whats-new'
 
 const isE2E = process.env.AUTODOC_E2E === '1'
 const isRealSetupTest = process.env.AUTODOC_TEST_REAL_SETUP === '1'
+
+const VALID_NOTES_STYLES: ReadonlySet<NotesStyle> = new Set<NotesStyle>([
+  'full',
+  'summary',
+  'actions',
+  'decisions',
+  'minutes'
+])
+
+export const DEFAULT_NOTES_STYLE: NotesStyle = 'full'
+
+export function normalizeNotesStyle(value: unknown): NotesStyle {
+  return typeof value === 'string' && VALID_NOTES_STYLES.has(value as NotesStyle)
+    ? (value as NotesStyle)
+    : DEFAULT_NOTES_STYLE
+}
+
+function isSafeStorageAvailable(): boolean {
+  try {
+    return Boolean(
+      safeStorage &&
+        typeof safeStorage.isEncryptionAvailable === 'function' &&
+        safeStorage.isEncryptionAvailable()
+    )
+  } catch {
+    return false
+  }
+}
 
 interface PrefsSchema {
   uiAppearanceAnnouncementInitialized?: boolean
@@ -45,11 +74,13 @@ interface PrefsSchema {
   meetingLanguage: MeetingLanguageCode
   appearance: AppearanceMode
   uiLanguage?: UiLanguageCode
+  defaultNotesStyle?: NotesStyle
   experimentalSpeakerDiarization: boolean
   lowSpecMacProcessingBannerDismissed: boolean
   notesEngineUpgradeEligible: boolean
   notesEngineReadyDismissed: boolean
   mistralApiKey?: string
+  mistralApiKeyEncrypted?: string
   mistralModel?: string
 }
 
@@ -350,16 +381,60 @@ export class PrefsStore {
     }
   }
 
+  getDefaultNotesStyle(): NotesStyle {
+    return normalizeNotesStyle(this.store.get('defaultNotesStyle'))
+  }
+
+  setDefaultNotesStyle(style: unknown): void {
+    this.store.set('defaultNotesStyle', normalizeNotesStyle(style))
+  }
+
   getMistralApiKey(): string {
-    return this.store.get('mistralApiKey') ?? ''
+    const encrypted = this.store.get('mistralApiKeyEncrypted')
+    if (typeof encrypted === 'string' && encrypted.length > 0) {
+      if (!isSafeStorageAvailable()) return ''
+      try {
+        return safeStorage.decryptString(Buffer.from(encrypted, 'base64'))
+      } catch {
+        return ''
+      }
+    }
+
+    const legacyPlaintext = this.store.get('mistralApiKey')
+    if (typeof legacyPlaintext === 'string' && legacyPlaintext.length > 0) {
+      if (isSafeStorageAvailable()) {
+        try {
+          const ciphertext = safeStorage.encryptString(legacyPlaintext).toString('base64')
+          this.store.set('mistralApiKeyEncrypted', ciphertext)
+          this.store.delete('mistralApiKey')
+        } catch {
+          // Keep legacy plaintext readable if OS keychain encryption fails transiently.
+        }
+      }
+      return legacyPlaintext
+    }
+
+    return ''
   }
 
   setMistralApiKey(key: string): void {
+    if (!key) {
+      this.clearMistralApiKey()
+      return
+    }
+    if (isSafeStorageAvailable()) {
+      const ciphertext = safeStorage.encryptString(key).toString('base64')
+      this.store.set('mistralApiKeyEncrypted', ciphertext)
+      this.store.delete('mistralApiKey')
+      return
+    }
     this.store.set('mistralApiKey', key)
+    this.store.delete('mistralApiKeyEncrypted')
   }
 
   clearMistralApiKey(): void {
     this.store.delete('mistralApiKey')
+    this.store.delete('mistralApiKeyEncrypted')
   }
 
   getMistralModel(): string | undefined {
@@ -374,4 +449,12 @@ export class PrefsStore {
     if (isE2E || isRealSetupTest) return
     app.setLoginItemSettings({ openAtLogin: this.store.get('launchAtLogin') })
   }
+}
+
+export function getDefaultNotesStyle(): NotesStyle {
+  return normalizeNotesStyle(createPrefsStore().get('defaultNotesStyle'))
+}
+
+export function setDefaultNotesStyle(style: NotesStyle): void {
+  createPrefsStore().set('defaultNotesStyle', normalizeNotesStyle(style))
 }

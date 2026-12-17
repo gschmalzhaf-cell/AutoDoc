@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "Connecter Calendrier macOS (local)",
   "upcoming.macosCalendar": "Calendrier macOS (local)",
   "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen a besoin d’accéder à vos calendriers. Autorisez-le dans Réglages Système, puis réessayez.",
-  "upcoming.macosCalendarNotAnswered": "La demande d’accès aux calendriers n’a pas reçu de réponse. Réessayez de vous connecter."
+  "upcoming.macosCalendarNotAnswered": "La demande d’accès aux calendriers n’a pas reçu de réponse. Réessayez de vous connecter.",
+  "settings.defaultNotesStyle": "Type de compte rendu par défaut",
+  "settings.defaultNotesStyleDescription": "Choisissez le type de compte rendu affiché par défaut pour les nouvelles réunions et celles sans sélection personnalisée."
 }

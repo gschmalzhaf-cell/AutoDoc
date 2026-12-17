@@ -28,8 +28,15 @@ import type {
   AppStorageInfo,
   CalendarAccount,
   CalendarProviderType,
-  MistralStatus
+  MistralStatus,
+  NotesStyle
 } from '../../../shared/types'
+import {
+  DEFAULT_NOTES_STYLE,
+  NOTES_STYLE_LABELS,
+  NOTES_STYLE_OPTIONS,
+  normalizeNotesStyle
+} from '../../../shared/notes-style'
 import {
   DEFAULT_MEETING_LANGUAGE,
   isMeetingLanguageAvailable,
@@ -277,6 +284,7 @@ export function Settings() {
   const [launchAtLogin, setLaunchAtLoginState] = useState(true)
   const [meetingLanguage, setMeetingLanguageState] =
     useState<MeetingLanguageCode>(DEFAULT_MEETING_LANGUAGE)
+  const [defaultNotesStyle, setDefaultNotesStyleState] = useState<NotesStyle>(DEFAULT_NOTES_STYLE)
   const [isSavingMeetingLanguage, setIsSavingMeetingLanguage] = useState(false)
   const [meetingLanguageFailure, setMeetingLanguageFailure] =
     useState<MeetingLanguageFailure | null>(null)
@@ -406,6 +414,10 @@ export function Settings() {
       (language) => setMeetingLanguageState(normalizeMeetingLanguage(language)),
       () => undefined
     )
+    void window.electronAPI.invoke('prefs:get-default-notes-style').then(
+      (style) => setDefaultNotesStyleState(normalizeNotesStyle(style)),
+      () => undefined
+    )
     void window.electronAPI.invoke('prefs:get-meeting-language-availability').then(
       (availability) => {
         if (availability) setMeetingLanguageAvailability(availability)
@@ -425,11 +437,16 @@ export function Settings() {
       'prefs:video-watermark-visible-changed',
       setVideoWatermarkVisibleState
     )
+    const unsubDefaultNotesStyle = window.electronAPI.on(
+      'prefs:default-notes-style-changed',
+      (style) => setDefaultNotesStyleState(normalizeNotesStyle(style))
+    )
     return () => {
       unsub()
       unsubConsent()
       unsubDiagnosticLogConsent()
       unsubVideoWatermarkVisible()
+      unsubDefaultNotesStyle()
     }
   }, [refreshStorageInfo])
 
@@ -1137,6 +1154,37 @@ export function Settings() {
                   offline={!online}
                   onChange={(language) => void handleSetMeetingLanguage(language)}
                 />
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 className="text-[13px] font-semibold text-ink mb-2">
+              {t('settings.defaultNotesStyle')}
+            </h3>
+            <div className="i18n-setting-row rounded-xl border border-border-subtle bg-bg-accent px-4 py-3">
+              <p className="i18n-setting-copy text-[12px] text-ink-muted leading-relaxed text-pretty">
+                {t('settings.defaultNotesStyleDescription')}
+              </p>
+              <div className="i18n-setting-control">
+                <label htmlFor="default-notes-style-select" className="sr-only">
+                  {t('settings.defaultNotesStyle')}
+                </label>
+                <select
+                  id="default-notes-style-select"
+                  value={defaultNotesStyle}
+                  onChange={(event) => {
+                    const next = normalizeNotesStyle(event.target.value)
+                    setDefaultNotesStyleState(next)
+                    void window.electronAPI.invoke('prefs:set-default-notes-style', next)
+                  }}
+                  className="rounded-lg border border-border-subtle bg-bg-card px-3 py-1.5 text-[12px] font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage"
+                >
+                  {NOTES_STYLE_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {t(NOTES_STYLE_LABELS[option])}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
           </div>

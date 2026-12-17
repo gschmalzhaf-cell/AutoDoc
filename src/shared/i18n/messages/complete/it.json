@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "Collega Calendario macOS (locale)",
   "upcoming.macosCalendar": "Calendario macOS (locale)",
   "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen ha bisogno di accedere ai tuoi calendari. Consenti l’accesso in Impostazioni di Sistema, poi riprova.",
-  "upcoming.macosCalendarNotAnswered": "La richiesta di accesso ai calendari è rimasta senza risposta. Riprova a collegarti."
+  "upcoming.macosCalendarNotAnswered": "La richiesta di accesso ai calendari è rimasta senza risposta. Riprova a collegarti.",
+  "settings.defaultNotesStyle": "Tipo di verbale predefinito",
+  "settings.defaultNotesStyleDescription": "Scegli quale tipo di verbale viene mostrato per impostazione predefinita per le nuove riunioni e quelle senza una scelta personalizzata."
 }

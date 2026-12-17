@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "Pievienot macOS kalendāru (lokālo)",
   "upcoming.macosCalendar": "macOS kalendārs (lokālais)",
   "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen ir nepieciešama piekļuve jūsu kalendāriem. Atļaujiet to sistēmas iestatījumos un mēģiniet vēlreiz.",
-  "upcoming.macosCalendarNotAnswered": "Uz piekļuves pieprasījumu kalendāriem netika atbildēts. Mēģiniet pievienoties vēlreiz."
+  "upcoming.macosCalendarNotAnswered": "Uz piekļuves pieprasījumu kalendāriem netika atbildēts. Mēģiniet pievienoties vēlreiz.",
+  "settings.defaultNotesStyle": "Noklusējuma protokola veids",
+  "settings.defaultNotesStyleDescription": "Izvēlieties, kurš protokola veids pēc noklusējuma tiek rādīts jaunām sapulcēm un sapulcēm bez pielāgotas izvēles."
 }

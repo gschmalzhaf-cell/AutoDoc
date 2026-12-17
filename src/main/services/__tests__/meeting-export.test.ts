@@ -642,3 +642,81 @@ describe('meeting export filenames', () => {
     expect(createMeetingExportSuggestedFilename('Roadmap', 'docx')).not.toContain('Full')
   })
 })
+
+describe('protocol type (NotesStyle) exports', () => {
+  it('filters Markdown, plain text, HTML, and DOCX for summary, actions, and decisions styles', async () => {
+    const summaryMd = renderMeetingExportMarkdown(snapshot, 'summary')
+    expect(summaryMd).toContain('OVERVIEW\\_TEXT\\_VISIBLE')
+    expect(summaryMd).toContain('DECISION\\_TEXT\\_VISIBLE')
+    expect(summaryMd).toContain('NEXT\\_STEP\\_TEXT\\_VISIBLE')
+    expect(summaryMd).not.toContain('TAKEAWAY\\_TEXT\\_VISIBLE')
+    expect(summaryMd).not.toContain('SECTION\\_TITLE\\_VISIBLE')
+
+    const actionsText = renderMeetingExportPlainText(snapshot, 'actions')
+    expect(actionsText).toContain('Next Steps')
+    expect(actionsText).toContain('[x]')
+    expect(actionsText).toContain('NEXT_STEP_TEXT_VISIBLE')
+    expect(actionsText).not.toContain('OVERVIEW_TEXT_VISIBLE')
+    expect(actionsText).not.toContain('DECISION_TEXT_VISIBLE')
+
+    const decisionsHtml = renderMeetingExportHtml(snapshot, 'decisions')
+    expect(decisionsHtml).toContain('DECISION_TEXT_VISIBLE')
+    expect(decisionsHtml).not.toContain('OVERVIEW_TEXT_VISIBLE')
+    expect(decisionsHtml).not.toContain('NEXT_STEP_TEXT_VISIBLE')
+
+    const actionsDocx = await renderMeetingExportDocx(snapshot, 'actions')
+    const docxXml = inflateRawSync(
+      (() => {
+        const name = Buffer.from('word/document.xml', 'utf8')
+        const idx = actionsDocx.indexOf(name)
+        const localHeader = actionsDocx.lastIndexOf(Buffer.from([0x50, 0x4b, 0x03, 0x04]), idx)
+        const compressedSize = actionsDocx.readUInt32LE(localHeader + 18)
+        const nameLen = actionsDocx.readUInt16LE(localHeader + 26)
+        const extraLen = actionsDocx.readUInt16LE(localHeader + 28)
+        const start = localHeader + 30 + nameLen + extraLen
+        return actionsDocx.subarray(start, start + compressedSize)
+      })()
+    ).toString('utf8')
+    expect(docxXml).toContain('NEXT_STEP_TEXT_VISIBLE')
+    expect(docxXml).not.toContain('DECISION_TEXT_VISIBLE')
+  })
+
+  it('renders chronological minutes sorted by timestamp across formats', () => {
+    const minutesMd = renderMeetingExportMarkdown(snapshot, 'minutes')
+    expect(minutesMd).toContain('## Chronological Minutes')
+    const takeawayPos = minutesMd.indexOf('TAKEAWAY\\_TEXT\\_VISIBLE')
+    const keyPointPos = minutesMd.indexOf('KEY\\_POINT\\_TEXT\\_VISIBLE')
+    const decisionPos = minutesMd.indexOf('DECISION\\_TEXT\\_VISIBLE')
+    const nextStepPos = minutesMd.indexOf('NEXT\\_STEP\\_TEXT\\_VISIBLE')
+    expect(takeawayPos).toBeGreaterThan(-1)
+    expect(takeawayPos).toBeLessThan(keyPointPos)
+    expect(keyPointPos).toBeLessThan(decisionPos)
+    expect(decisionPos).toBeLessThan(nextStepPos)
+
+    const minutesText = renderMeetingExportPlainText(snapshot, 'minutes')
+    expect(minutesText).toContain('Chronological Minutes')
+    expect(minutesText).toContain('[0:05]')
+
+    const minutesHtml = renderMeetingExportHtml(snapshot, 'minutes')
+    expect(minutesHtml).toContain('Chronological Minutes')
+    expect(minutesHtml).toContain('<ol>')
+  })
+
+  it('checks note availability per protocol type', () => {
+    const overviewOnly: MeetingExportSnapshot = {
+      ...snapshot,
+      notes: {
+        ...notes,
+        keyTakeaways: [],
+        sections: [],
+        decisions: [],
+        nextSteps: []
+      }
+    }
+    expect(hasMeetingExportNotes(overviewOnly, 'full')).toBe(true)
+    expect(hasMeetingExportNotes(overviewOnly, 'summary')).toBe(true)
+    expect(hasMeetingExportNotes(overviewOnly, 'actions')).toBe(false)
+    expect(hasMeetingExportNotes(overviewOnly, 'decisions')).toBe(false)
+    expect(hasMeetingExportNotes(overviewOnly, 'minutes')).toBe(false)
+  })
+})

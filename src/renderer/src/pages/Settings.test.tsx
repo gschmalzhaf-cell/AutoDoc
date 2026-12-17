@@ -1716,4 +1716,27 @@ describe('Settings Windows meeting languages', () => {
       expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument()
     })
   })
+
+  it('loads and saves the global default protocol type', async () => {
+    const api = installMockElectronApi({
+      'app:get-version': '1.3.6',
+      'updater:get-status': createUpdateStatus(),
+      'app:get-runtime-info': createRuntimeInfo(),
+      'app:get-storage-info': createStorageInfo(),
+      'prefs:get-default-notes-style': 'summary',
+      'calendar:get-accounts': [],
+      'calendar:get-events': []
+    })
+    const user = userEvent.setup()
+    render(<Settings />)
+
+    const select = (await screen.findByLabelText('Default protocol type')) as HTMLSelectElement
+    await waitFor(() => expect(select.value).toBe('summary'))
+
+    await user.selectOptions(select, 'actions')
+    await waitFor(() => {
+      expect(api.invoke).toHaveBeenCalledWith('prefs:set-default-notes-style', 'actions')
+    })
+    expect(select.value).toBe('actions')
+  })
 })

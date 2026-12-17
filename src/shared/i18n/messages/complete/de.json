@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "macOS-Kalender (lokal) verbinden",
   "upcoming.macosCalendar": "macOS-Kalender (lokal)",
   "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen benötigt Zugriff auf Ihre Kalender. Erlauben Sie ihn in den Systemeinstellungen und versuchen Sie es dann erneut.",
-  "upcoming.macosCalendarNotAnswered": "Die Anfrage für den Kalenderzugriff wurde nicht beantwortet. Versuchen Sie die Verbindung erneut."
+  "upcoming.macosCalendarNotAnswered": "Die Anfrage für den Kalenderzugriff wurde nicht beantwortet. Versuchen Sie die Verbindung erneut.",
+  "settings.defaultNotesStyle": "Standard-Protokolltyp",
+  "settings.defaultNotesStyleDescription": "Wählen Sie, welcher Protokolltyp standardmäßig für neue Meetings und Meetings ohne eigene Auswahl angezeigt wird."
 }

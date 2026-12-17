@@ -137,6 +137,12 @@ export class AskAiIndexPrewarm {
     if (this.publishTimer) clearTimeout(this.publishTimer)
     this.active?.abort()
   }
+  resume(): void {
+    if (!this.stopped) return
+    this.stopped = false
+    this.timer = setInterval(() => void this.tick(), 250)
+    this.timer.unref?.()
+  }
   private publish(): void {
     const now = Date.now()
     if (this.status.state !== this.publishedState || now - this.lastPublishedAt >= 1000) {

@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "Conectar Calendario de macOS (local)",
   "upcoming.macosCalendar": "Calendario de macOS (local)",
   "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen necesita acceso a tus calendarios. Permítelo en Ajustes del Sistema y vuelve a intentarlo.",
-  "upcoming.macosCalendarNotAnswered": "No se respondió a la solicitud de acceso a los calendarios. Vuelve a intentar la conexión."
+  "upcoming.macosCalendarNotAnswered": "No se respondió a la solicitud de acceso a los calendarios. Vuelve a intentar la conexión.",
+  "settings.defaultNotesStyle": "Tipo de acta predeterminado",
+  "settings.defaultNotesStyleDescription": "Elija qué tipo de acta se muestra de forma predeterminada para nuevas reuniones y reuniones sin una selección personalizada."
 }

@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "Conectează Calendar macOS (local)",
   "upcoming.macosCalendar": "Calendar macOS (local)",
   "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen are nevoie de acces la calendarele tale. Permite-l în Setări de sistem, apoi încearcă din nou.",
-  "upcoming.macosCalendarNotAnswered": "Cererea de acces la calendare nu a primit răspuns. Încearcă să te conectezi din nou."
+  "upcoming.macosCalendarNotAnswered": "Cererea de acces la calendare nu a primit răspuns. Încearcă să te conectezi din nou.",
+  "settings.defaultNotesStyle": "Tip de proces-verbal implicit",
+  "settings.defaultNotesStyleDescription": "Alegeți ce tip de proces-verbal este afișat implicit pentru întâlnirile noi și cele fără o selecție personalizată."
 }

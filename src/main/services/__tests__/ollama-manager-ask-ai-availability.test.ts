@@ -114,6 +114,35 @@ describe('OllamaManager Ask AI availability', () => {
     expect(manager.getAskAiAvailability()).toBe(false)
     expect(detectWindowsHardwareProfile).not.toHaveBeenCalled()
   })
+
+  it('enables Ask AI in Mistral mode even on CPU-only / low-spec PCs', async () => {
+    vi.stubEnv('MISTRAL_API_KEY', 'sk-test-mistral')
+    const { OllamaManager, detectWindowsHardwareProfile } = await load('win32', [])
+    const manager = new OllamaManager({ resolveModel: async () => LOW_SPEC_MAC_OLLAMA_MODEL })
+    expect(manager.getAskAiAvailability()).toBe(true)
+    await expect(manager.resolveAskAiAvailability()).resolves.toBe(true)
+    expect(detectWindowsHardwareProfile).not.toHaveBeenCalled()
+    // Latching local CPU accelerator while Mistral mode is active must not hide Ask AI.
+    manager.latchCpuAccelerator('no local gpu')
+    expect(manager.getAskAiAvailability()).toBe(true)
+  })
+
+  it('refreshes Ask AI availability when switching between Ollama and Mistral on CPU-only PCs', async () => {
+    const { OllamaManager } = await load('win32', [])
+    const manager = new OllamaManager({ resolveModel: async () => DEFAULT_OLLAMA_MODEL })
+    const changes: boolean[] = []
+    manager.on('ask-ai-availability', (available: boolean) => changes.push(available))
+
+    await expect(manager.resolveAskAiAvailability()).resolves.toBe(false)
+
+    vi.stubEnv('MISTRAL_API_KEY', 'sk-test-mistral')
+    await expect(manager.refreshAskAiAvailability()).resolves.toBe(true)
+
+    vi.stubEnv('MISTRAL_API_KEY', '')
+    await expect(manager.refreshAskAiAvailability()).resolves.toBe(false)
+
+    expect(changes).toEqual([false, true, false])
+  })
 })
 
 describe('Ask AI search model pull', () => {
@@ -137,5 +166,10 @@ describe('Ask AI search model pull', () => {
   it('does not download it where Ask AI is hidden', async () => {
     expect(await pullWith('win32', DEFAULT_OLLAMA_MODEL, [])).not.toHaveBeenCalled()
     expect(await pullWith('darwin', LOW_SPEC_MAC_OLLAMA_MODEL, [])).not.toHaveBeenCalled()
+  })
+
+  it('does not download local Ollama embedding model in Mistral mode', async () => {
+    vi.stubEnv('MISTRAL_API_KEY', 'sk-test-mistral')
+    expect(await pullWith('win32', DEFAULT_OLLAMA_MODEL, [nvidia])).not.toHaveBeenCalled()
   })
 })

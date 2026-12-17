@@ -513,7 +513,7 @@ jobs:
           $files = @(
             'dist\win-unpacked\autodoc.exe'
             'dist\win-unpacked\resources\app.asar.unpacked\native\win-meeting-detector\bin\win-meeting-detector.exe'
-            'dist\autodoc-*.exe'
+            'dist\*-setup.exe'
           )
 
           $resolvedFiles = @()
@@ -613,7 +613,6 @@ jobs:
           name: release-windows-${{ steps.release_meta.outputs.release_tag }}
           path: |
             dist/*-setup.exe
-            dist/latest.yml
             dist/latest.yml
           if-no-files-found: error
           retention-days: 14

@@ -52,6 +52,7 @@ import {
   type OllamaAcceleratorDecision
 } from './ollama-accelerator'
 import { detectWindowsHardwareProfile } from './windows-transcription-runtime'
+import { isMistralModeEnabled } from './mistral-config'
 
 const OLLAMA_DOWNLOAD_VERSION = 'v0.30.0'
 // Published digests for this version; update them together with the version above.
@@ -499,19 +500,33 @@ export class OllamaManager extends EventEmitter {
 
   /** True when Ask AI is offered, false when hidden, null while the decision is unknown. */
   getAskAiAvailability(): boolean | null {
-    return askAiAvailabilityOverride() ?? this.askAiAvailability
+    const override = askAiAvailabilityOverride()
+    if (override !== null) return override
+    if (isMistralModeEnabled()) return true
+    return this.askAiAvailability
   }
 
   /**
    * Resolves the launch-stable Ask AI decision from the profile model and the Ollama
-   * accelerator. Neither needs the serve to be running, so this can run at launch. A failed
-   * detection resolves to hidden, like the CPU fallback. Emits 'ask-ai-availability' on change.
+   * accelerator (or immediately returns true when Mistral cloud mode is active). Neither needs
+   * the serve to be running, so this can run at launch. A failed detection resolves to hidden,
+   * like the CPU fallback. Emits 'ask-ai-availability' on change.
    */
   resolveAskAiAvailability(): Promise<boolean> {
     const override = askAiAvailabilityOverride()
     if (override !== null) return Promise.resolve(override)
+    if (isMistralModeEnabled()) {
+      this.setAskAiAvailability(true)
+      return Promise.resolve(true)
+    }
     this.askAiAvailabilityResolution ??= this.detectAskAiAvailability()
     return this.askAiAvailabilityResolution
+  }
+
+  /** Re-evaluates Ask AI availability after a runtime provider switch (Ollama ↔ Mistral). */
+  refreshAskAiAvailability(): Promise<boolean> {
+    this.askAiAvailabilityResolution = null
+    return this.resolveAskAiAvailability()
   }
 
   private async detectAskAiAvailability(): Promise<boolean> {
@@ -519,7 +534,11 @@ export class OllamaManager extends EventEmitter {
     try {
       const profileModel = (await this.resolveModel?.()) || this.profileModel
       const decision = await this.resolveAcceleratorDecision()
-      available = isAskAiAvailable({ profileModel, accelerator: decision.accelerator })
+      available = isAskAiAvailable({
+        profileModel,
+        accelerator: decision.accelerator,
+        mistralMode: isMistralModeEnabled()
+      })
       logAutodocEvent({
         area: 'ollama',
         message: 'ask ai availability resolved',
@@ -577,8 +596,8 @@ export class OllamaManager extends EventEmitter {
       message: 'ollama accelerator latched to cpu',
       context: { reason }
     })
-    // Ask AI is not offered on CPU; the runner that died was its only GPU path.
-    if (this.askAiAvailability === true) this.setAskAiAvailability(false)
+    // Ask AI is not offered on local CPU; the runner that died was its only local GPU path.
+    if (this.askAiAvailability === true && !isMistralModeEnabled()) this.setAskAiAvailability(false)
   }
 
   recoverUnhealthyRuntime(): Promise<void> {
@@ -2492,7 +2511,7 @@ export class OllamaManager extends EventEmitter {
   }
 
   private async pullOptionalEmbeddingModel(epoch: number): Promise<void> {
-    if (!SHOULD_PULL_ASK_AI_EMBEDDING_MODEL) return
+    if (!SHOULD_PULL_ASK_AI_EMBEDDING_MODEL || isMistralModeEnabled()) return
     // Only Ask AI uses this model, so a machine that hides Ask AI should not download it.
     if (!(await this.resolveAskAiAvailability())) return
     this.assertStartEpoch(epoch)

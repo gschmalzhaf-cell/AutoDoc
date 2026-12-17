@@ -98,9 +98,9 @@ export async function buildDiagnosticReportMarkdown(input: DiagnosticReportInput
 export async function saveDiagnosticReport(markdown: string): Promise<string> {
   const downloadsDir = app.getPath('downloads')
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_').slice(0, 19)
-  const targetDir = join(downloadsDir, 'AutoDoc')
+  const targetDir = join(downloadsDir, "Gideon's Notizen")
   await mkdir(targetDir, { recursive: true })
-  const filePath = join(targetDir, `autodoc-report-${stamp}.md`)
+  const filePath = join(targetDir, `gideons-notizen-report-${stamp}.md`)
   await writeFile(filePath, markdown, 'utf-8')
   return filePath
 }

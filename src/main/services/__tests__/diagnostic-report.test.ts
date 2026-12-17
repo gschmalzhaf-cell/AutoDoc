@@ -1,5 +1,23 @@
-import { describe, expect, it } from 'vitest'
-import { buildDiagnosticReportMarkdown, type DiagnosticReportInput } from '../diagnostic-report'
+import { mkdtemp, readFile, rm } from 'fs/promises'
+import { tmpdir } from 'os'
+import { basename, dirname, join } from 'path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const { getPathMock } = vi.hoisted(() => ({
+  getPathMock: vi.fn<(name: string) => string>()
+}))
+
+vi.mock('electron', () => ({
+  app: {
+    getPath: (name: string) => getPathMock(name)
+  }
+}))
+
+import {
+  buildDiagnosticReportMarkdown,
+  saveDiagnosticReport,
+  type DiagnosticReportInput
+} from '../diagnostic-report'
 import type { AppRuntimeInfo } from '../../../shared/types'
 import type { DiagnosticTrailEntry } from '../../../shared/diagnostics'
 
@@ -70,5 +88,33 @@ describe('buildDiagnosticReportMarkdown', () => {
 
     expect(report).toContain('_No recorded events in this session._')
     expect(report).toContain('_No error log entries._')
+  })
+})
+
+describe('saveDiagnosticReport', () => {
+  const tempDirs: string[] = []
+
+  afterEach(async () => {
+    vi.clearAllMocks()
+    while (tempDirs.length > 0) {
+      const dir = tempDirs.pop()!
+      await rm(dir, { recursive: true, force: true })
+    }
+  })
+
+  it("writes the report under Downloads/Gideon's Notizen/gideons-notizen-report-<timestamp>.md", async () => {
+    const fakeDownloads = await mkdtemp(join(tmpdir(), 'gideons-notizen-report-test-'))
+    tempDirs.push(fakeDownloads)
+    getPathMock.mockReturnValue(fakeDownloads)
+
+    const markdown = "# Gideon's Notizen diagnostic report\n\nTest content"
+    const savedPath = await saveDiagnosticReport(markdown)
+
+    expect(getPathMock).toHaveBeenCalledWith('downloads')
+    expect(dirname(savedPath)).toBe(join(fakeDownloads, "Gideon's Notizen"))
+    expect(basename(savedPath)).toMatch(
+      /^gideons-notizen-report-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.md$/
+    )
+    expect(await readFile(savedPath, 'utf-8')).toBe(markdown)
   })
 })

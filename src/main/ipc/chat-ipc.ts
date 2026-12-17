@@ -81,6 +81,8 @@ import {
   createAppendWriterState,
   type AppendWriterState
 } from '../services/ask-ai-append'
+import { askAiAvailabilityOverride } from '../services/ask-ai-availability'
+import { isMistralModeEnabled } from '../services/mistral-config'
 
 const CHAT_SYSTEM_PROMPT = `You are Gideon's Notizen's AI assistant. You help users understand their meetings by answering questions based on meeting transcripts, notes, and their calendar.
 
@@ -249,7 +251,7 @@ export function registerChatIpc(
     getWriterContextTokens?: () => number
   } = {}
 ): (() => void) & {
-  indexChanged: (trigger?: 'launch' | 'notes' | 'model', model?: string) => void
+  indexChanged: (trigger?: 'launch' | 'notes' | 'model' | 'provider', model?: string) => void
   getIndexStatus: () => AskAiIndexStatus
 } {
   // Resolve at request time: hardware selection and legacy fallback can change
@@ -260,23 +262,33 @@ export function registerChatIpc(
   const meetingIndex = options.meetingIndex ?? new MeetingIndexService(recordingsBaseDir)
   const writerContextTokens = (): number =>
     resolveAskAiWriterContext(options.getWriterContextTokens?.())
+  const recordingEmbeddingProvider = new OllamaEmbeddingProvider(ollamaManager.getBaseUrl())
   const recordingIndex = new ChatRecordingIndex(recordingsBaseDir, {
     watch: true,
-    embeddingProvider: new OllamaEmbeddingProvider(ollamaManager.getBaseUrl()),
+    embeddingProvider: recordingEmbeddingProvider,
     embeddingCachePath: join(app.getPath('userData'), 'cache', 'ask-ai-embeddings.json'),
     meetingIndex
   })
   const passageCachePath = join(app.getPath('userData'), 'cache', 'ask-ai-passages.enc')
   const passageEmbeddingProvider = new OllamaEmbeddingProvider(ollamaManager.getBaseUrl())
   // A cached 'unreachable' from before startup must not outlive the outage.
-  ollamaManager.on?.('server-ready', () => passageEmbeddingProvider.invalidateAvailability())
+  ollamaManager.on?.('server-ready', () => {
+    passageEmbeddingProvider.invalidateAvailability()
+    recordingEmbeddingProvider.invalidateAvailability()
+  })
   const passageIndex = useAskAiPassages()
     ? new AskAiPassages(passageEmbeddingProvider, passageCachePath)
     : null
   // Machines that cannot run Ask AI well hide it, so nothing below may use them in the
   // background until the launch-time decision allows it. A runtime without the decision allows it.
-  const askAiAvailability = (): boolean | null =>
-    ollamaManager.getAskAiAvailability ? ollamaManager.getAskAiAvailability() : true
+  // In Mistral cloud mode, inference & embeddings run remotely so Ask AI is always available
+  // unless explicitly disabled via AUTODOC_ASK_AI_AVAILABLE=0.
+  const askAiAvailability = (): boolean | null => {
+    const override = askAiAvailabilityOverride()
+    if (override !== null) return override
+    if (isMistralModeEnabled()) return true
+    return ollamaManager.getAskAiAvailability ? ollamaManager.getAskAiAvailability() : true
+  }
   const availabilitySenders = new Set<WebContents>()
   const deferredIndexChanges: Array<Parameters<typeof indexChanged>> = []
   const openSenders = new Map<number, WebContents>()
@@ -344,12 +356,31 @@ export function registerChatIpc(
     if (indexPrewarm.unavailable) passageEmbeddingProvider.invalidateAvailability()
     if (indexPrewarm.unavailable || indexPrewarm.snapshot().state === 'idle') indexPrewarm.request()
   }
-  const indexChanged = (trigger: 'launch' | 'notes' | 'model' = 'notes', model?: string): void => {
+  const indexChanged = (
+    trigger: 'launch' | 'notes' | 'model' | 'provider' = 'notes',
+    model?: string
+  ): void => {
+    if (trigger === 'provider') {
+      passageEmbeddingProvider.invalidateAvailability()
+      recordingEmbeddingProvider.invalidateAvailability()
+      passageIndex?.invalidateForProviderChange?.()
+      recordingIndex.invalidateEmbeddings()
+      logAutodocEvent({
+        area: 'chat',
+        message: 'Ask AI embedding index invalidated after provider switch',
+        context: { provider: isMistralModeEnabled() ? 'mistral' : 'ollama' }
+      })
+    }
     if (!indexPrewarm) return
     const available = askAiAvailability()
     if (available !== true) {
       // Launch can ask before the decision is known; replay once it allows Ask AI.
       if (available === null) deferredIndexChanges.push([trigger, model])
+      return
+    }
+    if (trigger === 'provider') {
+      indexPrewarm.resume?.()
+      indexPrewarm.request()
       return
     }
     if (trigger === 'model') {
@@ -367,6 +398,7 @@ export function registerChatIpc(
       for (const sender of availabilitySenders)
         if (!sender.isDestroyed?.()) sender.send('chat:availability-changed', available === true)
       if (available === true) {
+        indexPrewarm?.resume?.()
         for (const change of deferredIndexChanges.splice(0)) indexChanged(...change)
       } else {
         deferredIndexChanges.length = 0
@@ -1535,6 +1567,9 @@ export function registerChatIpc(
       availabilitySenders.add(sender)
       sender.once?.('destroyed', () => availabilitySenders.delete(sender))
     }
+    const override = askAiAvailabilityOverride()
+    if (override !== null) return override
+    if (isMistralModeEnabled()) return true
     return (await ollamaManager.resolveAskAiAvailability?.()) ?? true
   })
   ipcMain.handle('chat:index-status', (event): AskAiIndexStatus => {

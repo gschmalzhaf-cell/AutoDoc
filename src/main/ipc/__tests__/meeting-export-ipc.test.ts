@@ -337,7 +337,7 @@ describe('meeting export IPC', () => {
 
     await expect(invoke(request('markdown'))).resolves.toEqual({ status: 'saved' })
 
-    expect(mocks.renderMarkdown).toHaveBeenCalledWith(snapshot)
+    expect(mocks.renderMarkdown).toHaveBeenCalledWith(snapshot, 'full')
     expect(mocks.renderDocx).not.toHaveBeenCalled()
     expect(mocks.renderHtml).not.toHaveBeenCalled()
     expect(mocks.renderPdf).not.toHaveBeenCalled()
@@ -354,7 +354,7 @@ describe('meeting export IPC', () => {
 
     await expect(invoke(request('docx'))).resolves.toEqual({ status: 'saved' })
 
-    expect(mocks.renderDocx).toHaveBeenCalledWith(snapshot)
+    expect(mocks.renderDocx).toHaveBeenCalledWith(snapshot, 'full')
     expect(mocks.renderMarkdown).not.toHaveBeenCalled()
     expect(mocks.renderHtml).not.toHaveBeenCalled()
     expect(mocks.renderPdf).not.toHaveBeenCalled()
@@ -368,11 +368,25 @@ describe('meeting export IPC', () => {
 
     await expect(invoke(request('pdf'))).resolves.toEqual({ status: 'saved' })
 
-    expect(mocks.renderHtml).toHaveBeenCalledWith(snapshot)
+    expect(mocks.renderHtml).toHaveBeenCalledWith(snapshot, 'full')
     expect(mocks.renderPdf).toHaveBeenCalledWith('<html><body>PDF output</body></html>')
     expect(mocks.renderMarkdown).not.toHaveBeenCalled()
     expect(mocks.renderDocx).not.toHaveBeenCalled()
     expect(mocks.writeExportFile).toHaveBeenCalledWith('/exports/meeting', pdf)
+  })
+
+  it('forwards explicit notesStyle to export renderers and rejects invalid styles', async () => {
+    register()
+
+    await expect(
+      invoke({ meetingId: 'meeting-123', format: 'markdown', notesStyle: 'actions' })
+    ).resolves.toEqual({ status: 'saved' })
+    expect(mocks.hasExportNotes).toHaveBeenCalledWith(snapshot, 'actions')
+    expect(mocks.renderMarkdown).toHaveBeenCalledWith(snapshot, 'actions')
+
+    await expect(
+      invoke({ meetingId: 'meeting-123', format: 'markdown', notesStyle: 'invalid' })
+    ).resolves.toEqual({ status: 'failed', code: 'invalid-request' })
   })
 
   it('preserves an existing case-insensitive extension', async () => {
@@ -442,7 +456,7 @@ describe('meeting export IPC', () => {
       code: 'nothing-to-export'
     })
 
-    expect(mocks.hasExportNotes).toHaveBeenCalledWith(emptySnapshot)
+    expect(mocks.hasExportNotes).toHaveBeenCalledWith(emptySnapshot, 'full')
     expect(mocks.showSaveDialog).not.toHaveBeenCalled()
     expect(mocks.renderMarkdown).not.toHaveBeenCalled()
   })
@@ -529,14 +543,28 @@ describe('meeting copy notes IPC', () => {
     })
 
     expect(mocks.loadSnapshot).toHaveBeenCalledWith('/recordings', 'meeting-123')
-    expect(mocks.hasExportNotes).toHaveBeenCalledWith(snapshot)
-    expect(mocks.renderPlainText).toHaveBeenCalledWith(snapshot)
+    expect(mocks.hasExportNotes).toHaveBeenCalledWith(snapshot, 'full')
+    expect(mocks.renderPlainText).toHaveBeenCalledWith(snapshot, 'full')
     expect(mocks.renderHtml).not.toHaveBeenCalled()
     expect(mocks.renderMarkdown).not.toHaveBeenCalled()
     expect(mocks.clipboardWrite).toHaveBeenCalledWith([expect.any(ClipboardItem)])
     const [item] = mocks.clipboardWrite.mock.calls[0][0]
     expect(item.types).toEqual(['text/plain'])
     expect(await (await item.getType('text/plain')).text()).toBe('plain text output')
+  })
+
+  it('forwards explicit notesStyle on meeting:copy-notes and rejects invalid styles', async () => {
+    register()
+
+    await expect(
+      invokeCopyNotes({ meetingId: 'meeting-123', notesStyle: 'decisions' })
+    ).resolves.toEqual({ status: 'copied' })
+    expect(mocks.hasExportNotes).toHaveBeenCalledWith(snapshot, 'decisions')
+    expect(mocks.renderPlainText).toHaveBeenCalledWith(snapshot, 'decisions')
+
+    await expect(
+      invokeCopyNotes({ meetingId: 'meeting-123', notesStyle: 'bogus' })
+    ).resolves.toEqual({ status: 'failed', code: 'invalid-request' })
   })
 
   it('rejects untrusted and malformed requests before reading meeting data', async () => {
@@ -607,7 +635,7 @@ describe('meeting copy notes IPC', () => {
       code: 'nothing-to-copy'
     })
 
-    expect(mocks.hasExportNotes).toHaveBeenCalledWith(emptySnapshot)
+    expect(mocks.hasExportNotes).toHaveBeenCalledWith(emptySnapshot, 'full')
     expect(mocks.renderMarkdown).not.toHaveBeenCalled()
     expect(mocks.clipboardWrite).not.toHaveBeenCalled()
   })
@@ -696,7 +724,7 @@ describe('meeting copy notes IPC', () => {
       code: 'copy-failed'
     })
 
-    expect(mocks.renderPlainText).toHaveBeenCalledWith(snapshot)
+    expect(mocks.renderPlainText).toHaveBeenCalledWith(snapshot, 'full')
     expect(mocks.renderHtml).not.toHaveBeenCalled()
     expect(mocks.clipboardWrite).toHaveBeenCalledWith([expect.any(ClipboardItem)])
     const [item] = mocks.clipboardWrite.mock.calls[0][0]

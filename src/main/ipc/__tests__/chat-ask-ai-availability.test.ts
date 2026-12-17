@@ -3,7 +3,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 const state = vi.hoisted(() => ({
   request: vi.fn(),
   stop: vi.fn(),
-  prepare: vi.fn()
+  resume: vi.fn(),
+  prepare: vi.fn(),
+  invalidateForProviderChange: vi.fn()
 }))
 vi.mock('electron', () => ({
   app: { getPath: () => '/unused/unit-profile' },
@@ -27,11 +29,13 @@ vi.mock('../../services/ask-ai-index-prewarm', async (original) => ({
     snapshot = () => ({ state: 'idle', percent: 0, significant: false })
     request = state.request
     stop = state.stop
+    resume = state.resume
   }
 }))
 vi.mock('../../services/ask-ai-passages', () => ({
   AskAiPassages: class {
     prepare = state.prepare
+    invalidateForProviderChange = state.invalidateForProviderChange
   }
 }))
 import { ipcMain } from 'electron'
@@ -139,4 +143,25 @@ it('answers the renderer with the decision and pushes a later change', async () 
   availability = false
   listeners['ask-ai-availability'](false)
   expect(web.send).toHaveBeenCalledWith('chat:availability-changed', false)
+})
+
+it('reports Ask AI available and allows warmup in Mistral mode even when local GPU is unsupported', async () => {
+  availability = false
+  vi.stubEnv('MISTRAL_API_KEY', 'sk-test-mistral')
+  register()
+  const web = sender()
+  await expect(handler('chat:availability')({ sender: web } as never)).resolves.toBe(true)
+  await expect(handler('chat:warmup')({ sender: web } as never)).resolves.toEqual({
+    warmed: true
+  })
+})
+
+it('invalidates passages and triggers background rebuild on provider switch', () => {
+  availability = false
+  vi.stubEnv('MISTRAL_API_KEY', 'sk-test-mistral')
+  register()
+  cleanup.indexChanged('provider')
+  expect(state.invalidateForProviderChange).toHaveBeenCalledTimes(1)
+  expect(state.resume).toHaveBeenCalledTimes(1)
+  expect(state.request).toHaveBeenCalledTimes(1)
 })

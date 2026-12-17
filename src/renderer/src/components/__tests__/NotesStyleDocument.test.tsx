@@ -137,4 +137,44 @@ describe('NotesStyleDocument', () => {
 
     expect(window.localStorage.getItem('autodoc-notes-style:meeting-1')).toBe('decisions')
   })
+
+  it('uses the global default protocol type when no per-meeting override exists', async () => {
+    await act(async () => {
+      render(
+        <NotesStyleDocument
+          notes={makeNotes()}
+          title="Kickoff"
+          meetingSpan={[]}
+          defaultStyle="actions"
+          onSeek={vi.fn()}
+          onWrite={vi.fn()}
+        />
+      )
+      await Promise.resolve()
+    })
+
+    expect(screen.getByLabelText('Protocol type')).toHaveValue('actions')
+    expect(screen.getByText('Anna sends the plan.')).toBeInTheDocument()
+    expect(window.localStorage.getItem('autodoc-notes-style:meeting-1')).toBeNull()
+  })
+
+  it('prefers a stored per-meeting override over the global default protocol type', async () => {
+    window.localStorage.setItem('autodoc-notes-style:meeting-1', 'decisions')
+    await act(async () => {
+      render(
+        <NotesStyleDocument
+          notes={makeNotes()}
+          title="Kickoff"
+          meetingSpan={[]}
+          defaultStyle="actions"
+          onSeek={vi.fn()}
+          onWrite={vi.fn()}
+        />
+      )
+      await Promise.resolve()
+    })
+
+    expect(screen.getByLabelText('Protocol type')).toHaveValue('decisions')
+    expect(screen.getByText('The launch is June 1.')).toBeInTheDocument()
+  })
 })

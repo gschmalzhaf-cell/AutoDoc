@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "macOS Naptár (helyi) csatlakoztatása",
   "upcoming.macosCalendar": "macOS Naptár (helyi)",
   "upcoming.macosCalendarPermissionDenied": "A Gideon's Notizen hozzáférésre van szüksége a naptáraihoz. Engedélyezze a Rendszerbeállításokban, majd próbálja újra.",
-  "upcoming.macosCalendarNotAnswered": "A naptár-hozzáférési kérésre nem érkezett válasz. Próbáljon meg újra csatlakozni."
+  "upcoming.macosCalendarNotAnswered": "A naptár-hozzáférési kérésre nem érkezett válasz. Próbáljon meg újra csatlakozni.",
+  "settings.defaultNotesStyle": "Alapértelmezett jegyzőkönyvtípus",
+  "settings.defaultNotesStyleDescription": "Válassza ki, melyik jegyzőkönyvtípus jelenjen meg alapértelmezés szerint új és egyedi választás nélküli megbeszéléseknél."
 }

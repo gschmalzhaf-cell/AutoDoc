@@ -21,8 +21,10 @@ import type {
   MeetingExportFailureCode,
   MeetingExportFormat,
   MeetingExportRequest,
-  MeetingExportResult
+  MeetingExportResult,
+  NotesStyle
 } from '../../shared/types'
+import { DEFAULT_NOTES_STYLE, isNotesStyle } from '../../shared/notes-style'
 import {
   createMeetingExportSuggestedFilename,
   hasMeetingExportNotes,
@@ -78,13 +80,14 @@ function isMeetingExportRequest(value: unknown): value is MeetingExportRequest {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return false
   try {
     const record = value as Record<string, unknown>
-    const keys = Object.keys(record).sort()
+    const keys = Object.keys(record)
+    if (!keys.every((key) => key === 'format' || key === 'meetingId' || key === 'notesStyle')) {
+      return false
+    }
     return (
-      keys.length === 2 &&
-      keys[0] === 'format' &&
-      keys[1] === 'meetingId' &&
       typeof record.meetingId === 'string' &&
-      EXPORT_FORMATS.some((format) => format === record.format)
+      EXPORT_FORMATS.some((format) => format === record.format) &&
+      (record.notesStyle === undefined || isNotesStyle(record.notesStyle))
     )
   } catch {
     return false
@@ -96,7 +99,13 @@ function isMeetingCopyNotesRequest(value: unknown): value is MeetingCopyNotesReq
   try {
     const record = value as Record<string, unknown>
     const keys = Object.keys(record)
-    return keys.length === 1 && keys[0] === 'meetingId' && typeof record.meetingId === 'string'
+    if (!keys.every((key) => key === 'meetingId' || key === 'notesStyle')) {
+      return false
+    }
+    return (
+      typeof record.meetingId === 'string' &&
+      (record.notesStyle === undefined || isNotesStyle(record.notesStyle))
+    )
   } catch {
     return false
   }
@@ -277,13 +286,14 @@ export async function renderMeetingExportPdf(html: string): Promise<Buffer> {
 async function renderExport(
   snapshot: MeetingExportSnapshot,
   format: MeetingExportFormat,
-  renderPdf: (html: string) => Promise<Buffer>
+  renderPdf: (html: string) => Promise<Buffer>,
+  style: NotesStyle
 ): Promise<Buffer> {
   if (format === 'markdown') {
-    return Buffer.from(renderMeetingExportMarkdown(snapshot), 'utf8')
+    return Buffer.from(renderMeetingExportMarkdown(snapshot, style), 'utf8')
   }
-  if (format === 'docx') return renderMeetingExportDocx(snapshot)
-  return renderPdf(renderMeetingExportHtml(snapshot))
+  if (format === 'docx') return renderMeetingExportDocx(snapshot, style)
+  return renderPdf(renderMeetingExportHtml(snapshot, style))
 }
 
 export function registerMeetingExportIpc(options: RegisterMeetingExportIpcOptions): void {
@@ -308,10 +318,12 @@ export function registerMeetingExportIpc(options: RegisterMeetingExportIpcOption
         return exportFailure('invalid-request')
       }
 
+      const style = rawRequest.notesStyle ?? DEFAULT_NOTES_STYLE
+
       let snapshot: MeetingExportSnapshot
       try {
         snapshot = await loadSnapshot(options.recordingsBaseDir, rawRequest.meetingId)
-        if (!hasMeetingExportNotes(snapshot)) {
+        if (!hasMeetingExportNotes(snapshot, style)) {
           return exportFailure('nothing-to-export')
         }
       } catch {
@@ -333,7 +345,7 @@ export function registerMeetingExportIpc(options: RegisterMeetingExportIpcOption
 
       let data: Buffer
       try {
-        data = await renderExport(snapshot, rawRequest.format, renderPdf)
+        data = await renderExport(snapshot, rawRequest.format, renderPdf, style)
       } catch {
         return exportFailure('render-failed')
       }
@@ -357,10 +369,12 @@ export function registerMeetingExportIpc(options: RegisterMeetingExportIpcOption
         return copyFailure('invalid-request')
       }
 
+      const style = rawRequest.notesStyle ?? DEFAULT_NOTES_STYLE
+
       let snapshot: MeetingExportSnapshot
       try {
         snapshot = await loadSnapshot(options.recordingsBaseDir, rawRequest.meetingId)
-        if (!hasMeetingExportNotes(snapshot)) return copyFailure('nothing-to-copy')
+        if (!hasMeetingExportNotes(snapshot, style)) return copyFailure('nothing-to-copy')
       } catch {
         return copyFailure('copy-failed')
       }
@@ -369,7 +383,7 @@ export function registerMeetingExportIpc(options: RegisterMeetingExportIpcOption
         // Plain text only. Writing HTML+text makes Notion paste both and
         // duplicate the notes.
         await writeClipboard({
-          text: renderMeetingExportPlainText(snapshot)
+          text: renderMeetingExportPlainText(snapshot, style)
         })
         return { status: 'copied' }
       } catch {

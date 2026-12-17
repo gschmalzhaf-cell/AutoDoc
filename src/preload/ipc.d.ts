@@ -49,6 +49,7 @@ import type {
   MeetingExportResult,
   MeetingSegments,
   NotesRevision,
+  NotesStyle,
   SegmentationStatus,
   SpeakerMap,
   OllamaSetupStatus,
@@ -345,6 +346,8 @@ export interface IpcInvokeEvents {
   'prefs:get-notes-engine-upgrade-eligible': []
   'prefs:get-notes-engine-ready-dismissed': []
   'prefs:set-notes-engine-ready-dismissed': [dismissed: boolean]
+  'prefs:get-default-notes-style': []
+  'prefs:set-default-notes-style': [style: NotesStyle]
   'ollama:get-setup-status': []
   'ollama:retry-setup': []
   'mistral:get-status': []
@@ -559,6 +562,8 @@ export interface IpcInvokeReturns {
   'prefs:get-notes-engine-upgrade-eligible': boolean
   'prefs:get-notes-engine-ready-dismissed': boolean
   'prefs:set-notes-engine-ready-dismissed': void
+  'prefs:get-default-notes-style': NotesStyle
+  'prefs:set-default-notes-style': void
   'ollama:get-setup-status': OllamaSetupStatus
   'ollama:retry-setup': void
   'mistral:get-status': MistralStatus
@@ -636,6 +641,7 @@ export interface IpcOnEvents {
   'prefs:video-watermark-visible-changed': [visible: boolean]
   'prefs:appearance-changed': [appearance: AppearanceMode]
   'prefs:ui-language-changed': [language: UiLanguageCode]
+  'prefs:default-notes-style-changed': [style: NotesStyle]
   'prefs:experimental-speaker-diarization-changed': [enabled: boolean]
   'feedback:contact-initiated': [surface: SupportEmailSurface]
   'feedback:critical-ui-changed': [suppressed: boolean]

@@ -7,43 +7,20 @@ import type {
   NoteSourceRange,
   NotesStyle
 } from '../../../shared/types'
-import type { MessageKey } from '../../../shared/i18n'
+import {
+  buildChronologicalMinutes,
+  DEFAULT_NOTES_STYLE,
+  earliestNoteStartMs,
+  formatNotesClock,
+  isNotesStyle,
+  NOTES_STYLE_LABELS,
+  NOTES_STYLE_OPTIONS
+} from '../../../shared/notes-style'
+import { readStoredNotesStyle, writeStoredNotesStyle } from '../lib/notes-style-storage'
 import { NotesV2Document } from './NotesV2Document'
 import { renderNoteMarkup } from './NoteMarkup'
 
 const NOTES_COLUMN = 'mx-auto w-full max-w-[560px]'
-const NOTES_STYLE_OPTIONS: NotesStyle[] = ['full', 'summary', 'actions', 'decisions', 'minutes']
-const NOTES_STYLE_LABELS: Record<NotesStyle, MessageKey> = {
-  full: 'ui.notesStyle.full',
-  summary: 'ui.notesStyle.summary',
-  actions: 'ui.notesStyle.actions',
-  decisions: 'ui.notesStyle.decisions',
-  minutes: 'ui.notesStyle.minutes'
-}
-
-function styleFromStorage(meetingId: string): NotesStyle {
-  try {
-    const stored = window.localStorage.getItem(`autodoc-notes-style:${meetingId}`)
-    return NOTES_STYLE_OPTIONS.includes(stored as NotesStyle) ? (stored as NotesStyle) : 'full'
-  } catch {
-    return 'full'
-  }
-}
-
-function formatClock(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000))
-  const minutes = Math.floor(total / 60)
-  const seconds = total % 60
-  return `${minutes}:${String(seconds).padStart(2, '0')}`
-}
-
-function earliestStartMs(item: NoteItem): number | null {
-  if (item.sources.length === 0) return null
-  return item.sources.reduce(
-    (min, source) => Math.min(min, source.startMs),
-    item.sources[0].startMs
-  )
-}
 
 function ItemMeta({
   item,
@@ -52,7 +29,7 @@ function ItemMeta({
   item: NoteItem
   onSeek: (startMs: number) => void
 }): ReactElement | null {
-  const startMs = earliestStartMs(item)
+  const startMs = earliestNoteStartMs(item)
   const owner = item.owner?.trim()
   const deadline = item.deadline?.trim()
   if (startMs == null && !owner && !deadline) return null
@@ -60,7 +37,7 @@ function ItemMeta({
     <span className="ml-1.5 text-[11.5px] text-ink-muted">
       {startMs != null ? (
         <button type="button" className="font-mono hover:underline" onClick={() => onSeek(startMs)}>
-          {formatClock(startMs)}
+          {formatNotesClock(startMs)}
         </button>
       ) : null}
       {owner ? <span className="ml-1.5">({owner})</span> : null}
@@ -116,88 +93,72 @@ function StyleSection({
   )
 }
 
-interface MinutesEntry {
-  id: string
-  label: string
-  startMs: number | null
-  item: NoteItem
-}
-
-function minutesEntries(notes: MeetingNotesV2, t: ReturnType<typeof useT>): MinutesEntry[] {
-  const entries: MinutesEntry[] = []
-  for (const item of notes.keyTakeaways) {
-    entries.push({
-      id: `takeaway:${item.id}`,
-      label: t('ui.keyTakeaways'),
-      startMs: earliestStartMs(item),
-      item
-    })
-  }
-  for (const section of notes.sections) {
-    for (const item of section.keyPoints) {
-      entries.push({
-        id: `point:${item.id}`,
-        label: section.title,
-        startMs: earliestStartMs(item),
-        item
-      })
-    }
-    for (const item of section.supportingDetails) {
-      entries.push({
-        id: `detail:${item.id}`,
-        label: section.title,
-        startMs: earliestStartMs(item),
-        item
-      })
-    }
-  }
-  for (const item of notes.decisions) {
-    entries.push({
-      id: `decision:${item.id}`,
-      label: t('segment.decision'),
-      startMs: earliestStartMs(item),
-      item
-    })
-  }
-  for (const item of notes.nextSteps) {
-    entries.push({
-      id: `step:${item.id}`,
-      label: t('segment.action_item'),
-      startMs: earliestStartMs(item),
-      item
-    })
-  }
-  return entries.sort(
-    (a, b) => (a.startMs ?? Number.MAX_SAFE_INTEGER) - (b.startMs ?? Number.MAX_SAFE_INTEGER)
-  )
-}
-
 export function NotesStyleDocument({
   notes,
   title,
   meetingSpan,
   onSeek,
-  onWrite
+  onWrite,
+  style: controlledStyle,
+  defaultStyle,
+  onStyleChange
 }: {
   notes: MeetingNotesV2
   title: string | undefined
   meetingSpan: readonly NoteSourceRange[]
   onSeek: (startMs: number) => void
   onWrite: (content: MeetingNotesContent) => void
+  style?: NotesStyle
+  defaultStyle?: NotesStyle
+  onStyleChange?: (style: NotesStyle) => void
 }): ReactElement {
   const t = useT()
-  const [style, setStyle] = useState<NotesStyle>(() => styleFromStorage(notes.meetingId))
+  const [uncontrolledOverride, setUncontrolledOverride] = useState<{
+    meetingId: string
+    style: NotesStyle | null
+  } | null>(null)
+  const [fetchedDefaultStyle, setFetchedDefaultStyle] = useState<NotesStyle>(
+    defaultStyle ?? DEFAULT_NOTES_STYLE
+  )
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(`autodoc-notes-style:${notes.meetingId}`, style)
-    } catch {
-      // The style is a cosmetic preference; failing to persist it is harmless.
+    if (controlledStyle !== undefined || defaultStyle !== undefined) return
+    let cancelled = false
+    const invoke = window.electronAPI?.invoke
+    if (!invoke) return
+    void invoke('prefs:get-default-notes-style')
+      .then((value) => {
+        if (!cancelled && isNotesStyle(value)) {
+          setFetchedDefaultStyle(value)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
     }
-  }, [notes.meetingId, style])
+  }, [controlledStyle, defaultStyle])
+
+  const effectiveDefault = defaultStyle ?? fetchedDefaultStyle
+  const currentOverride =
+    uncontrolledOverride?.meetingId === notes.meetingId
+      ? uncontrolledOverride.style
+      : readStoredNotesStyle(notes.meetingId)
+  const style: NotesStyle = controlledStyle ?? currentOverride ?? effectiveDefault
+
+  const handleChange = (next: NotesStyle): void => {
+    if (controlledStyle === undefined) {
+      setUncontrolledOverride({ meetingId: notes.meetingId, style: next })
+      writeStoredNotesStyle(notes.meetingId, next)
+    }
+    onStyleChange?.(next)
+  }
 
   const overview = notes.overview?.text.trim()
-  const minutes = minutesEntries(notes, t)
+  const minutes = buildChronologicalMinutes(notes, {
+    keyTakeaways: t('ui.keyTakeaways'),
+    decision: t('segment.decision'),
+    actionItem: t('segment.action_item')
+  })
 
   return (
     <>
@@ -208,7 +169,7 @@ export function NotesStyleDocument({
         <select
           id="notes-style-select"
           value={style}
-          onChange={(event) => setStyle(event.target.value as NotesStyle)}
+          onChange={(event) => handleChange(event.target.value as NotesStyle)}
           className="mb-2 rounded-lg border border-border bg-bg-card px-3 py-1.5 text-[12px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage"
         >
           {NOTES_STYLE_OPTIONS.map((option) => (
@@ -272,7 +233,7 @@ export function NotesStyleDocument({
                       className="mr-1.5 font-mono text-[11.5px] text-ink-muted hover:underline"
                       onClick={() => onSeek(entry.startMs as number)}
                     >
-                      {formatClock(entry.startMs)}
+                      {formatNotesClock(entry.startMs)}
                     </button>
                   ) : null}
                   <span className="mr-1.5 text-[11.5px] font-semibold text-ink-muted">

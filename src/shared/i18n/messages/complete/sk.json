@@ -517,5 +517,7 @@
   "upcoming.connectMacosCalendar": "Pripojiť Kalendár macOS (miestny)",
   "upcoming.macosCalendar": "Kalendár macOS (miestny)",
   "upcoming.macosCalendarPermissionDenied": "Gideon's Notizen potrebuje prístup k vašim kalendárom. Povoľte ho v Nastaveniach systému a skúste to znova.",
-  "upcoming.macosCalendarNotAnswered": "Žiadosť o prístup ku kalendárom zostala bez odpovede. Skúste sa pripojiť znova."
+  "upcoming.macosCalendarNotAnswered": "Žiadosť o prístup ku kalendárom zostala bez odpovede. Skúste sa pripojiť znova.",
+  "settings.defaultNotesStyle": "Predvolený typ zápisnice",
+  "settings.defaultNotesStyleDescription": "Vyberte, ktorý typ zápisnice sa predvolene zobrazí pre nové stretnutia a stretnutia bez vlastného výberu."
 }

@@ -26,12 +26,14 @@ import type {
   MeetingCopyNotesResult,
   MeetingExportFormat,
   MeetingExportResult,
+  NotesStyle,
   Transcript,
   TranscriptionStatus,
   SegmentationStatus,
   SegmentationActivity,
   SpeakerMap
 } from '../../../shared/types'
+import { DEFAULT_NOTES_STYLE, isNotesStyle } from '../../../shared/notes-style'
 import { notesFailureKindFromCode, notesUserCopy } from '../../../shared/notes-user-copy'
 import type { MemoryFailure } from '../../../shared/memory-failure'
 import { MemoryFailureCallout } from '../components/MemoryFailureCallout'
@@ -39,6 +41,7 @@ import { DiskFullCallout } from '../components/DiskFullCallout'
 import { CpuFallbackNotice } from '../components/CpuFallbackNotice'
 import { TranscriptView } from '../components/TranscriptView'
 import { NotesStyleDocument } from '../components/NotesStyleDocument'
+import { readStoredNotesStyle, writeStoredNotesStyle } from '../lib/notes-style-storage'
 import { useMeetingSpan } from '../hooks/useMeetingSpan'
 import { NotesFeedback } from '../components/NotesFeedback'
 import { feedbackGenerationId } from '../../../shared/notes-feedback'
@@ -1493,11 +1496,52 @@ export function MeetingDetail() {
     return notesSaved && legacyNotesSaved
   }, [flushAuxiliaryWrites, flushNotesWrites, flushSegmentsWritesFor, id])
 
+  const [defaultNotesStyle, setDefaultNotesStyle] = useState<NotesStyle>(DEFAULT_NOTES_STYLE)
+  const [perMeetingNotesStyle, setPerMeetingNotesStyle] = useState<NotesStyle | null>(() =>
+    id ? readStoredNotesStyle(id) : null
+  )
+
+  useEffect(() => {
+    setPerMeetingNotesStyle(id ? readStoredNotesStyle(id) : null)
+  }, [id])
+
+  useEffect(() => {
+    let cancelled = false
+    void window.electronAPI
+      .invoke('prefs:get-default-notes-style')
+      .then((value) => {
+        if (!cancelled && isNotesStyle(value)) {
+          setDefaultNotesStyle(value)
+        }
+      })
+      .catch(() => {})
+    const unsubscribe = window.electronAPI.on('prefs:default-notes-style-changed', (next) => {
+      if (isNotesStyle(next)) setDefaultNotesStyle(next)
+    })
+    return () => {
+      cancelled = true
+      unsubscribe()
+    }
+  }, [])
+
+  const activeNotesStyle: NotesStyle = perMeetingNotesStyle ?? defaultNotesStyle
+
+  const handleNotesStyleChange = useCallback(
+    (next: NotesStyle) => {
+      setPerMeetingNotesStyle(next)
+      if (id) writeStoredNotesStyle(id, next)
+    },
+    [id]
+  )
+
   const handleCopyNotes = useCallback(async (): Promise<MeetingCopyNotesResult> => {
     if (!id) return { status: 'failed', code: 'invalid-request' }
     if (!(await flushMeetingWrites())) return { status: 'failed', code: 'copy-failed' }
-    return window.electronAPI.invoke('meeting:copy-notes', { meetingId: id })
-  }, [flushMeetingWrites, id])
+    return window.electronAPI.invoke('meeting:copy-notes', {
+      meetingId: id,
+      notesStyle: activeNotesStyle
+    })
+  }, [activeNotesStyle, flushMeetingWrites, id])
 
   const handleMeetingExport = useCallback(
     async (format: MeetingExportFormat): Promise<MeetingExportResult> => {
@@ -1505,9 +1549,13 @@ export function MeetingDetail() {
       if (!(await flushMeetingWrites())) {
         return { status: 'failed', code: 'write-failed' }
       }
-      return window.electronAPI.invoke('meeting:export', { meetingId: id, format })
+      return window.electronAPI.invoke('meeting:export', {
+        meetingId: id,
+        format,
+        notesStyle: activeNotesStyle
+      })
     },
-    [flushMeetingWrites, id]
+    [activeNotesStyle, flushMeetingWrites, id]
   )
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
@@ -1932,6 +1980,8 @@ export function MeetingDetail() {
                   meetingSpan={meetingSpan}
                   onSeek={seekToSegment}
                   onWrite={handleWriteNotesV2}
+                  style={activeNotesStyle}
+                  onStyleChange={handleNotesStyleChange}
                 />
                 <NotesFeedback
                   key={`${notesV2.meetingId}:${feedbackGenerationId(notesV2)}`}

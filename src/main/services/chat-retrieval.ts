@@ -1,6 +1,6 @@
 import { unicodeContentTokens } from './unicode-text'
 import { watch, type FSWatcher } from 'fs'
-import { mkdir, readdir, readFile, rename, stat, writeFile } from 'fs/promises'
+import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'fs/promises'
 import { dirname, join } from 'path'
 import type {
   CalendarEvent,
@@ -131,6 +131,7 @@ interface EmbeddingCacheEntry {
 
 interface PersistedEmbeddingCache {
   version: typeof EMBEDDING_CACHE_VERSION
+  providerIdentity?: string
   entries: Record<string, EmbeddingCacheEntry>
 }
 
@@ -337,6 +338,14 @@ export class ChatRecordingIndex {
     this.embeddingCache.clear()
     this.embeddingCacheLoaded = false
     this.meetingIndex?.invalidate()
+  }
+
+  invalidateEmbeddings(): void {
+    this.embeddingCache.clear()
+    this.embeddingCacheLoaded = false
+    if (this.embeddingCachePath) {
+      void rm(this.embeddingCachePath, { force: true }).catch(() => {})
+    }
   }
 
   dispose(): void {
@@ -1455,6 +1464,15 @@ export class ChatRecordingIndex {
       const raw = await readFile(this.embeddingCachePath, 'utf-8')
       const parsed = JSON.parse(raw) as Partial<PersistedEmbeddingCache>
       if (parsed.version !== EMBEDDING_CACHE_VERSION || parsed.entries == null) return
+      const currentIdentity = this.embeddingProvider?.cacheIdentity
+      if (
+        currentIdentity &&
+        !currentIdentity.endsWith(':unknown') &&
+        parsed.providerIdentity &&
+        parsed.providerIdentity !== currentIdentity
+      ) {
+        return
+      }
 
       for (const [key, entry] of Object.entries(parsed.entries)) {
         if (!isValidEmbeddingCacheEntry(entry)) continue
@@ -1480,6 +1498,7 @@ export class ChatRecordingIndex {
 
       const payload: PersistedEmbeddingCache = {
         version: EMBEDDING_CACHE_VERSION,
+        providerIdentity: this.embeddingProvider?.cacheIdentity ?? model,
         entries: Object.fromEntries(entries)
       }
       const tempPath = `${this.embeddingCachePath}.${process.pid}.tmp`

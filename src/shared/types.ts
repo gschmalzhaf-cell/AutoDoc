@@ -365,6 +365,7 @@ export type MeetingExportFormat = 'markdown' | 'pdf' | 'docx'
 export interface MeetingExportRequest {
   meetingId: string
   format: MeetingExportFormat
+  notesStyle?: NotesStyle
 }
 
 export type MeetingExportFailureCode =
@@ -382,6 +383,7 @@ export type MeetingExportResult =
 
 export interface MeetingCopyNotesRequest {
   meetingId: string
+  notesStyle?: NotesStyle
 }
 
 export type MeetingCopyNotesFailureCode = 'invalid-request' | 'nothing-to-copy' | 'copy-failed'

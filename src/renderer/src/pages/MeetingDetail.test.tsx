@@ -1265,7 +1265,8 @@ describe('MeetingDetail', () => {
     await waitFor(() => {
       expect(api.invoke).toHaveBeenCalledWith('meeting:export', {
         meetingId: 'test-123',
-        format: 'pdf'
+        format: 'pdf',
+        notesStyle: 'full'
       })
     })
   })
@@ -1280,8 +1281,46 @@ describe('MeetingDetail', () => {
     await user.click(copyButton)
 
     await waitFor(() => {
-      expect(api.invoke).toHaveBeenCalledWith('meeting:copy-notes', { meetingId: 'test-123' })
+      expect(api.invoke).toHaveBeenCalledWith('meeting:copy-notes', {
+        meetingId: 'test-123',
+        notesStyle: 'full'
+      })
     })
+  })
+
+  it('honors global default and selected protocol type on copy and export', async () => {
+    window.localStorage.clear()
+    const api = installExportReadyElectronApi({
+      'notes:get-v2': createEditableNotes(),
+      'prefs:get-default-notes-style': 'decisions'
+    })
+    const user = userEvent.setup()
+    await renderMeetingDetail()
+
+    const select = (await screen.findByLabelText('Protocol type')) as HTMLSelectElement
+    await waitFor(() => expect(select.value).toBe('decisions'))
+
+    const copyButton = screen.getByRole('button', { name: 'Copy notes' })
+    await waitFor(() => expect(copyButton).toBeEnabled())
+    await user.click(copyButton)
+    await waitFor(() => {
+      expect(api.invoke).toHaveBeenCalledWith('meeting:copy-notes', {
+        meetingId: 'test-123',
+        notesStyle: 'decisions'
+      })
+    })
+
+    await user.selectOptions(select, 'actions')
+    await user.click(screen.getByRole('button', { name: 'Export' }))
+    await user.click(screen.getByRole('button', { name: /^Markdown/ }))
+    await waitFor(() => {
+      expect(api.invoke).toHaveBeenCalledWith('meeting:export', {
+        meetingId: 'test-123',
+        format: 'markdown',
+        notesStyle: 'actions'
+      })
+    })
+    window.localStorage.clear()
   })
 
   it('does not let an unrelated title-save failure block notes actions', async () => {
@@ -1313,7 +1352,10 @@ describe('MeetingDetail', () => {
     })
 
     await waitFor(() => {
-      expect(api.invoke).toHaveBeenCalledWith('meeting:copy-notes', { meetingId: 'test-123' })
+      expect(api.invoke).toHaveBeenCalledWith('meeting:copy-notes', {
+        meetingId: 'test-123',
+        notesStyle: 'full'
+      })
     })
     expect(await screen.findByRole('status')).toHaveTextContent('Copied')
   })
@@ -1367,7 +1409,8 @@ describe('MeetingDetail', () => {
     await waitFor(() => {
       expect(api.invoke).toHaveBeenCalledWith('meeting:export', {
         meetingId: 'test-123',
-        format: 'docx'
+        format: 'docx',
+        notesStyle: 'full'
       })
     })
     expect(order).toEqual(['notes-write-started', 'meeting-exported'])
@@ -1418,7 +1461,10 @@ describe('MeetingDetail', () => {
     })
 
     await waitFor(() => {
-      expect(api.invoke).toHaveBeenCalledWith('meeting:copy-notes', { meetingId: 'test-123' })
+      expect(api.invoke).toHaveBeenCalledWith('meeting:copy-notes', {
+        meetingId: 'test-123',
+        notesStyle: 'full'
+      })
     })
     expect(order).toEqual(['notes-write-started', 'notes-copied'])
   })
@@ -1510,7 +1556,8 @@ describe('MeetingDetail', () => {
     await waitFor(() => {
       expect(api.invoke).toHaveBeenCalledWith('meeting:export', {
         meetingId: 'test-123',
-        format: 'docx'
+        format: 'docx',
+        notesStyle: 'full'
       })
     })
     expect(order).toEqual(['legacy-notes-write-started', 'meeting-exported'])

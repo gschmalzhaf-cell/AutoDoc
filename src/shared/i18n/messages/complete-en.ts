@@ -134,6 +134,9 @@ export const completeEn = {
   'ui.notesStyle.decisions': 'Decision log',
   'ui.notesStyle.minutes': 'Chronological minutes',
   'ui.notesStyleEmpty': 'This protocol type has no entries.',
+  'settings.defaultNotesStyle': 'Default protocol type',
+  'settings.defaultNotesStyleDescription':
+    'Choose which protocol type is shown by default for new meetings and meetings without a custom selection.',
   'ui.deleteNote': 'Delete note',
   'ui.summary': 'Summary',
   'ui.addTopic': '+ Add topic',

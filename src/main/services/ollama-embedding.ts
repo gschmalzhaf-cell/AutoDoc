@@ -1,5 +1,6 @@
 import { DEFAULT_OLLAMA_EMBEDDING_MODEL } from '../../shared/constants'
 import type { ChatEmbeddingProvider } from './chat-retrieval'
+import { getMistralEmbeddingModel, isMistralModeEnabled } from './mistral-config'
 
 const EMBED_TIMEOUT_MS = 12_000
 const AVAILABILITY_TIMEOUT_MS = 1_500
@@ -12,6 +13,9 @@ export class OllamaEmbeddingProvider implements ChatEmbeddingProvider {
   private availability: boolean | null = null
   private modelDigest: string | null = null
   get cacheIdentity(): string {
+    if (isMistralModeEnabled()) {
+      return `mistral:${getMistralEmbeddingModel()}`
+    }
     return `${this.model}:${this.modelDigest ?? 'unknown'}`
   }
   private availabilityCheckedAt = 0
@@ -28,6 +32,7 @@ export class OllamaEmbeddingProvider implements ChatEmbeddingProvider {
   invalidateAvailability(): void {
     this.availability = null
     this.availabilityReason = 'unknown'
+    this.modelDigest = null
     this.availabilityCheckedAt = 0
   }
 
