@@ -525,7 +525,7 @@ describe("the What's new link in Settings > About", () => {
     const sheet = await screen.findByRole('dialog', { name: "What's new in Gideon's Notizen" })
     expect(api.invoke).toHaveBeenCalledWith('whats-new:mark-seen')
     expect(
-      await within(sheet).findByRole('heading', { name: "Gideon's Notizen 1.3.6" })
+      await within(sheet).findByRole('heading', { name: "Gideon's Notizen 1.10.0" })
     ).toBeVisible()
     expect(within(sheet).getByText('macOS Calendar')).toBeInTheDocument()
     fireEvent.click(within(sheet).getByRole('link', { name: 'Full changelog on GitHub' }))
@@ -580,7 +580,7 @@ describe("the What's new link in Settings > About", () => {
     const sheet = await screen.findByRole('dialog', { name: "What's new in Gideon's Notizen" })
     expect(within(sheet).getAllByText(/Contributed by/)).toHaveLength(1)
     await act(async () => fireEvent.click(within(sheet).getByRole('link', { name: '@Indigo744' })))
-    expect(api.invoke).toHaveBeenCalledWith('whats-new:open-credit', '1.3.6-outlook-classic')
+    expect(api.invoke).toHaveBeenCalledWith('whats-new:open-credit', '1.10.0-outlook-classic')
   })
 
   it('shows no credit in the sheet on macOS', async () => {

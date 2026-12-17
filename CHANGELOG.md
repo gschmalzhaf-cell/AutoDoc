@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] — 2026-12-17
+
+### Added
+
+- Synced with upstream AutoDoc `v1.3.5` and `v1.3.6` while preserving all
+  **Gideon's Notizen** features (Mistral API mode, selectable protocol types,
+  Launch-at-Login toggle, Diagnostic Report, cozy blue theme, German KI
+  terminology, and fork GitHub auto-updater):
+  - **Per-recording meeting language selection when reprocessing** (`#99`):
+    change a meeting's language in the Reprocess section to regenerate both
+    transcript and notes in the new language (works with both local Ollama and
+    Mistral API).
+  - **Google Calendar picker**: choose up to 25 Google calendars (including
+    shared and team calendars) in Settings and onboarding.
+  - **macOS Calendar (local)**: connect calendars already configured in Apple
+    Calendar (iCloud, Exchange, Google) with no extra sign-in, deduplicated
+    against connected accounts.
+  - **Outlook (classic) on Windows**: connect the local Outlook (classic)
+    desktop calendar with no sign-in and offline cache support.
+  - **Overlapping meeting chooser**: when multiple calendar meetings overlap a
+    call, Gideon's Notizen asks which meeting you are in and supports
+    "Always pick it" for recurring series.
+  - **Upcoming redesign & What's new**: calendar color/source badges,
+    stale-cache indicator, cancellable calendar connections, one-time
+    post-update release card, and **Settings › About › What's new**.
+
+### Fixed
+
+- Recording auto-stop reliability for minimized, hidden, covered, fullscreen,
+  or browser-tab meetings while the microphone is active (`#106`).
+- Faster app quit without ~60s stalls (interrupted notes resume on next start),
+  midnight/timezone day-group fixes, all-day event formatting, and updater fix
+  so update checks no longer cancel an in-progress install.
+
+### Security
+
+- Upgraded to Electron `44.12.0` (Chromium/V8 fixes, Node.js `24.23.0`) and
+  patched `dompurify`, `js-yaml`, `fast-uri`, `qs`, `fflate`, and `cross-spawn`.
+
 ## [1.9.1] — 2026-11-21
 
 ### Fixed

@@ -24,7 +24,7 @@ Gideon's Notizen is an open-source, local-first meeting notes app for macOS and 
 
 <!-- latest-release:start -->
 
-**New in v1.9.0:** rebranded as **Gideon's Notizen** with a cozy, playful blue theme, updated project page, and all fork features on top of AutoDoc 1.3.6. [Read the latest release notes](https://github.com/gschmalzhaf-cell/AutoDoc/releases/latest).
+**New in v1.10.0:** synced with upstream AutoDoc `v1.3.5` + `v1.3.6` (per-recording language reprocessing, Google Calendar picker, macOS Calendar, Outlook classic, overlapping meeting chooser, Upcoming redesign, What's new, Electron 44.12.0) with all **Gideon's Notizen** features preserved. [Read the latest release notes](https://github.com/gschmalzhaf-cell/AutoDoc/releases/latest).
 
 <!-- latest-release:end -->
 

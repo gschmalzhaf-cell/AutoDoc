@@ -58,7 +58,7 @@ function Queue({ suppressed = false }: { suppressed?: boolean }) {
 }
 
 const cardOf = async () =>
-  await screen.findByRole('dialog', { name: "New in Gideon's Notizen 1.3.6" })
+  await screen.findByRole('dialog', { name: "New in Gideon's Notizen 1.10.0" })
 
 it('opens once for an unseen release, with the rows for this platform and no greeting', async () => {
   render(<Queue />)
@@ -77,7 +77,7 @@ it('opens once for an unseen release, with the rows for this platform and no gre
   expect(within(card).queryByText('Outlook (classic)')).not.toBeInTheDocument()
   expect(card).toHaveTextContent("Pick which of your Google calendars Gideon's Notizen reads")
   // A single release needs no version heading above its rows.
-  expect(within(card).queryByText("Gideon's Notizen 1.3.6")).not.toBeInTheDocument()
+  expect(within(card).queryByText("Gideon's Notizen 1.10.0")).not.toBeInTheDocument()
   expect(within(card).queryByText('Hello')).not.toBeInTheDocument()
   expect(within(card).queryByRole('button', { name: 'Later' })).not.toBeInTheDocument()
   expect(within(card).getByRole('button', { name: 'Choose calendars' })).toBeInTheDocument()
@@ -98,7 +98,7 @@ it('credits a contributor only on the row that has one, and opens their page by 
   const link = within(card).getByRole('link', { name: '@Indigo744' })
   expect(link.closest('p')).toHaveTextContent('Contributed by @Indigo744')
   expect(fireEvent.click(link)).toBe(false)
-  expect(invoke).toHaveBeenCalledWith('whats-new:open-credit', '1.3.6-outlook-classic')
+  expect(invoke).toHaveBeenCalledWith('whats-new:open-credit', '1.10.0-outlook-classic')
 })
 
 it('shows no credit on macOS', async () => {
@@ -209,7 +209,7 @@ it('puts several unseen releases in one card, newest first, each under its versi
   const releases = card.querySelectorAll('[data-whats-new-release]')
   expect(
     Array.from(releases).map((release) => release.getAttribute('data-whats-new-release'))
-  ).toEqual(['1.4.0', '1.3.6', '1.3.0'])
+  ).toEqual(['1.4.0', '1.10.0', '1.3.0'])
   expect(within(card).getByRole('heading', { name: "Gideon's Notizen 1.4.0" })).toBeInTheDocument()
   expect(within(card).getByRole('heading', { name: "Gideon's Notizen 1.3.0" })).toBeInTheDocument()
 })
@@ -270,7 +270,7 @@ it('also follows the other card when it is only postponed', async () => {
 it('titles the card in the app sans heading style, not the serif face', async () => {
   render(<Queue />)
   const title = within(await cardOf()).getByRole('heading', {
-    name: "New in Gideon's Notizen 1.3.6"
+    name: "New in Gideon's Notizen 1.10.0"
   })
   expect(title).not.toHaveClass('font-serif')
   expect(title).toHaveClass('font-bold', 'tracking-[-0.03em]')

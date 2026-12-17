@@ -45,10 +45,10 @@ export const WHATS_NEW_LABEL_LIFETIME_MS = 14 * 24 * 60 * 60 * 1000
 /** Newest first. Feature releases only; a patch release adds no entry. */
 export const WHATS_NEW: WhatsNewRelease[] = [
   {
-    version: '1.3.6',
+    version: '1.10.0',
     items: [
       {
-        id: '1.3.6-calendar-choice',
+        id: '1.10.0-calendar-choice',
         icon: 'calendar-check',
         titleKey: 'whatsNew.v136CalendarChoiceTitle',
         bodyKey: 'whatsNew.v136CalendarChoiceBody',
@@ -56,7 +56,7 @@ export const WHATS_NEW: WhatsNewRelease[] = [
         newLabel: 'settings-calendars'
       },
       {
-        id: '1.3.6-macos-calendar',
+        id: '1.10.0-macos-calendar',
         icon: 'calendar',
         titleKey: 'whatsNew.v136MacosCalendarTitle',
         bodyKey: 'whatsNew.v136MacosCalendarBody',
@@ -64,7 +64,7 @@ export const WHATS_NEW: WhatsNewRelease[] = [
         action: { labelKey: 'settings.addMacosCalendarShort', target: 'settings-calendars' }
       },
       {
-        id: '1.3.6-outlook-classic',
+        id: '1.10.0-outlook-classic',
         icon: 'mail',
         titleKey: 'whatsNew.v136OutlookClassicTitle',
         bodyKey: 'whatsNew.v136OutlookClassicBody',
@@ -73,13 +73,13 @@ export const WHATS_NEW: WhatsNewRelease[] = [
         credit: { name: '@Indigo744', url: 'https://github.com/Indigo744' }
       },
       {
-        id: '1.3.6-meeting-chooser',
+        id: '1.10.0-meeting-chooser',
         icon: 'overlap',
         titleKey: 'whatsNew.v136MeetingChooserTitle',
         bodyKey: 'whatsNew.v136MeetingChooserBody'
       },
       {
-        id: '1.3.6-upcoming',
+        id: '1.10.0-upcoming',
         icon: 'clock',
         titleKey: 'whatsNew.v136UpcomingTitle',
         bodyKey: 'whatsNew.v136UpcomingBody',

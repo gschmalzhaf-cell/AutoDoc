@@ -144,9 +144,9 @@ describe('the release data', () => {
     }
   })
 
-  it('gives 1.3.6 the platform-correct rows', () => {
+  it('gives 1.10.0 the platform-correct rows', () => {
     const ids = (platform: string) =>
-      releasesFor(platform)[0].items.map((i) => i.id.replace('1.3.6-', ''))
+      releasesFor(platform)[0].items.map((i) => i.id.replace('1.10.0-', ''))
     expect(ids('darwin')).toEqual([
       'calendar-choice',
       'macos-calendar',
